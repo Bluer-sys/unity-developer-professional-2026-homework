@@ -32,25 +32,25 @@ namespace Game
 						 RefRO<TargetEntity> targetRef,
 						 RefRO<AttackDistance> attackDistance,
 						 RefRW<MoveRequest> moveRequestValue,
-						 RefRW<FireRequest> fireRequestValue,
+						 RefRW<StartAttackRequest> startAttackRequestValue,
 						 EnabledRefRW<MoveRequest> moveRequestEnabled,
-						 EnabledRefRW<FireRequest> fireRequestEnabled,
+						 EnabledRefRW<StartAttackRequest> startAttackRequestEnabled,
 						 Entity entity
 					 )
 					 in SystemAPI.Query<
 							 RefRO<TargetEntity>,
 							 RefRO<AttackDistance>,
 							 RefRW<MoveRequest>,
-							 RefRW<FireRequest>,
+							 RefRW<StartAttackRequest>,
 							 EnabledRefRW<MoveRequest>,
-							 EnabledRefRW<FireRequest>>()
+							 EnabledRefRW<StartAttackRequest>>()
 						 .WithPresent<MoveRequest>()
-						 .WithPresent<FireRequest>()
+						 .WithPresent<StartAttackRequest>()
 						 .WithPresent<Unit>()
 						 .WithEntityAccess())
 			{
 				moveRequestEnabled.ValueRW = false;
-				fireRequestEnabled.ValueRW = false;
+				startAttackRequestEnabled.ValueRW = false;
 
 				Entity target = targetRef.ValueRO.value;
 
@@ -72,8 +72,8 @@ namespace Game
 				}
 				else
 				{
-					fireRequestValue.ValueRW.target = target;
-					fireRequestEnabled.ValueRW = true;
+					startAttackRequestValue.ValueRW.target = target;
+					startAttackRequestEnabled.ValueRW = true;
 				}
 			}
 		}

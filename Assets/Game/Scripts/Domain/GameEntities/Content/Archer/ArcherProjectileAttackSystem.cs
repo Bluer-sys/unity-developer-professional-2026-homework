@@ -6,7 +6,7 @@ using Unity.Transforms;
 namespace Game
 {
 	[BurstCompile, UpdateAfter(typeof(AttackWindupSystem)), UpdateBefore(typeof(TakeDamageSystem))]
-	public partial struct ArcherProjectileFireSystem : ISystem
+	public partial struct ArcherProjectileAttackSystem : ISystem
 	{
 		private ComponentLookup<LocalTransform> _transformLookup;
 
@@ -29,7 +29,7 @@ namespace Game
 
 			foreach (var (request, ammo, team, transform, offset, prefab, entity) in
 					 SystemAPI.Query<RefRO<AttackReadyRequest>, RefRW<Ammo>, RefRO<Team>,
-						 RefRO<LocalTransform>, RefRO<FireOffset>, RefRO<ProjectilePrefab>>()
+						 RefRO<LocalTransform>, RefRO<AttackOffset>, RefRO<ProjectilePrefab>>()
 						 .WithAll<Archer>()
 						 .WithEntityAccess())
 			{
@@ -39,16 +39,17 @@ namespace Game
 				if (ammo.ValueRO.value <= 0 || !_transformLookup.TryGetComponent(target, out LocalTransform targetTransform))
 					continue;
 
-				float3 firePoint = FireUseCase.GetFirePoint(transform.ValueRO, offset.ValueRO);
+				float3 attackPoint = AttackUseCase.GetAttackPoint(transform.ValueRO, offset.ValueRO);
 				TargetOffset aim = SystemAPI.GetComponent<TargetOffset>(prefab.ValueRO.value);
-				float3 direction = math.normalizesafe(targetTransform.TransformPoint(aim.value) - firePoint, transform.ValueRO.Forward());
+				float3 direction = math.normalizesafe(targetTransform.TransformPoint(aim.value) - attackPoint, transform.ValueRO.Forward());
 				LocalTransform projectileTransform = _transformLookup[prefab.ValueRO.value];
-				projectileTransform.Position = firePoint;
+				
+				projectileTransform.Position = attackPoint;
 				projectileTransform.Rotation = ProjectileUseCase.GetRotation(direction);
 
 				ProjectileUseCase.SpawnProjectile(ref ecb, prefab.ValueRO, projectileTransform, team.ValueRO, target, entity);
 				ammo.ValueRW.value--;
-				SystemAPI.SetComponentEnabled<FireEvent>(entity, true);
+				SystemAPI.SetComponentEnabled<AttackExecutedEvent>(entity, true);
 			}
 		}
 	}

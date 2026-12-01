@@ -4,7 +4,7 @@ using Unity.Entities;
 namespace Game
 {
 	[BurstCompile, UpdateAfter(typeof(AttackWindupSystem))]
-	public partial struct SwordsmanMeleeFireSystem : ISystem
+	public partial struct SwordsmanMeleeAttackSystem : ISystem
 	{
 		private BufferLookup<TakeDamageRequest> _takeDamageRequests;
 
@@ -38,7 +38,7 @@ namespace Game
 					damage = damage.ValueRO.value,
 					instigator = entity
 				});
-				SystemAPI.SetComponentEnabled<FireEvent>(entity, true);
+				SystemAPI.SetComponentEnabled<AttackExecutedEvent>(entity, true);
 			}
 		}
 	}

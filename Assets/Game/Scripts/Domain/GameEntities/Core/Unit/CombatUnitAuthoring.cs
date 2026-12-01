@@ -21,12 +21,12 @@ namespace Game
 		[SerializeField] private float _attackDistance = 1.5f;
 		[SerializeField] private float _detectionRadius = 20f;
 		[SerializeField] private float _detectionCooldown = 1f;
-		[SerializeField] private float _fireCooldown = 1f;
+		[SerializeField] private float _attackCooldown = 1f;
 		[SerializeField] private float _deathCooldown = 1f;
 
 		[Header("Presentation")]
 		[SerializeField] private TeamViewConfig _teamViewConfig;
-		[SerializeField] private AudioEventSerialized _fireSfx;
+		[SerializeField] private AudioEventSerialized _attackSfx;
 
 		[BakeDerivedTypes]
 		private sealed class Baker : Baker<CombatUnitAuthoring>
@@ -54,10 +54,10 @@ namespace Game
 					duration = authoring._detectionCooldown
 				});
 
-				AddComponent(entity, new FireCooldown
+				AddComponent(entity, new AttackCooldown
 				{
 					time = 0f,
-					duration = authoring._fireCooldown
+					duration = authoring._attackCooldown
 				});
 
 				AddComponent(entity, new DeadCooldown
@@ -70,21 +70,21 @@ namespace Game
 				SetComponentEnabled<MoveRequest>(entity, false);
 				AddComponent<MoveEvent>(entity);
 				SetComponentEnabled<MoveEvent>(entity, false);
-				AddComponent<FireRequest>(entity);
-				SetComponentEnabled<FireRequest>(entity, false);
+				AddComponent<StartAttackRequest>(entity);
+				SetComponentEnabled<StartAttackRequest>(entity, false);
 				AddComponent<AttackReadyRequest>(entity);
 				SetComponentEnabled<AttackReadyRequest>(entity, false);
 				AddComponent<AttackStartedEvent>(entity);
 				SetComponentEnabled<AttackStartedEvent>(entity, false);
-				AddComponent<FireEvent>(entity);
-				SetComponentEnabled<FireEvent>(entity, false);
+				AddComponent<AttackExecutedEvent>(entity);
+				SetComponentEnabled<AttackExecutedEvent>(entity, false);
 				AddComponent<DeathEvent>(entity);
 				SetComponentEnabled<DeathEvent>(entity, false);
 				SetComponentEnabled<DeadCooldown>(entity, false);
 
 				AddBuffer<TakeDamageRequest>(entity);
 				AddBuffer<TakeDamageEvent>(entity);
-				AddComponent(entity, new FireSfx { value = authoring._fireSfx });
+				AddComponent(entity, new AttackSfx { value = authoring._attackSfx });
 
 				DependsOn(authoring._teamViewConfig);
 				AddComponent(entity, new UnitMaterialBakingData

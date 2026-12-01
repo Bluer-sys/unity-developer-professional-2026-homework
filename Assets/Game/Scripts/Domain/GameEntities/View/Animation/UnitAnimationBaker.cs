@@ -18,7 +18,7 @@ namespace Game
 			{
 				unit = GetEntity(unit, TransformUsageFlags.None),
 				isMoving = GetParameter(authoring, "IsMoving", false),
-				fire = GetParameter(authoring, "Fire", true),
+				attack = GetParameter(authoring, "Fire", true),
 				takeDamage = GetParameter(authoring, "TakeDamage", true),
 				death = GetParameter(authoring, "Death", true)
 			});

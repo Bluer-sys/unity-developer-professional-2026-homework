@@ -5,7 +5,7 @@ using Unity.Mathematics;
 namespace Game
 {
 	[Serializable]
-	public struct FireOffset : IComponentData
+	public struct AttackOffset : IComponentData
 	{
 		public float3 value;
 	}

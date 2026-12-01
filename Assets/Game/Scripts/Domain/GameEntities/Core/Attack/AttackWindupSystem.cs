@@ -35,7 +35,7 @@ namespace Game
 				SystemAPI.SetComponentEnabled<AttackWindup>(entity, false);
 
 				if (health.ValueRO.IsDead() ||
-					!FireUseCase.TryAimAtTarget(entity, target, team.ValueRO, range.ValueRO, ref transform.ValueRW,
+					!AttackUseCase.TryAimAtTarget(entity, target, team.ValueRO, range.ValueRO, ref transform.ValueRW,
 						teams, healths, transforms, projectilePrefabs))
 					continue;
 

@@ -17,7 +17,7 @@ namespace Game
 				MoveEvents = SystemAPI.GetComponentLookup<MoveEvent>(true),
 				AttackStarts = SystemAPI.GetComponentLookup<AttackStartedEvent>(true),
 				Windups = SystemAPI.GetComponentLookup<AttackWindup>(true),
-				FireEvents = SystemAPI.GetComponentLookup<FireEvent>(true),
+				AttackExecutedEvents = SystemAPI.GetComponentLookup<AttackExecutedEvent>(true),
 				DamageEvents = SystemAPI.GetBufferLookup<TakeDamageEvent>(true),
 				DeathEvents = SystemAPI.GetComponentLookup<DeathEvent>(true),
 				DeadCooldowns = SystemAPI.GetComponentLookup<DeadCooldown>(true)
@@ -30,7 +30,7 @@ namespace Game
 			[ReadOnly] public ComponentLookup<MoveEvent> MoveEvents;
 			[ReadOnly] public ComponentLookup<AttackStartedEvent> AttackStarts;
 			[ReadOnly] public ComponentLookup<AttackWindup> Windups;
-			[ReadOnly] public ComponentLookup<FireEvent> FireEvents;
+			[ReadOnly] public ComponentLookup<AttackExecutedEvent> AttackExecutedEvents;
 			[ReadOnly] public BufferLookup<TakeDamageEvent> DamageEvents;
 			[ReadOnly] public ComponentLookup<DeathEvent> DeathEvents;
 			[ReadOnly] public ComponentLookup<DeadCooldown> DeadCooldowns;
@@ -41,7 +41,7 @@ namespace Game
 				if (DeathEvents.IsComponentEnabled(unit))
 				{
 					animation.isMoving.Value(0).Apply(parameters);
-					animation.fire.Value(0).Apply(parameters);
+					animation.attack.Value(0).Apply(parameters);
 					animation.takeDamage.Value(0).Apply(parameters);
 					animation.death.Value(1).Apply(parameters);
 					return;
@@ -55,11 +55,11 @@ namespace Game
 				if (AttackStarts.IsComponentEnabled(unit))
 				{
 					animation.takeDamage.Value(0).Apply(parameters);
-					animation.fire.Value(1).Apply(parameters);
+					animation.attack.Value(1).Apply(parameters);
 				}
-				else if (!DamageEvents[unit].IsEmpty && parameters[animation.fire].Value == 0)
+				else if (!DamageEvents[unit].IsEmpty && parameters[animation.attack].Value == 0)
 				{
-					if (Windups.IsComponentEnabled(unit) || FireEvents.IsComponentEnabled(unit))
+					if (Windups.IsComponentEnabled(unit) || AttackExecutedEvents.IsComponentEnabled(unit))
 						return;
 
 					animation.takeDamage.Value(1).Apply(parameters);

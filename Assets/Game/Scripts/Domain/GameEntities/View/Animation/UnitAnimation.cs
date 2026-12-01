@@ -6,7 +6,7 @@ namespace Game
 	{
 		public Entity unit;
 		public byte isMoving;
-		public byte fire;
+		public byte attack;
 		public byte takeDamage;
 		public byte death;
 	}

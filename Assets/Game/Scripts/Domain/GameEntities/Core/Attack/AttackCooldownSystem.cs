@@ -5,7 +5,7 @@ using Unity.Mathematics;
 namespace Game
 {
 	[BurstCompile]
-	public partial struct FireCooldownSystem : ISystem
+	public partial struct AttackCooldownSystem : ISystem
 	{
 		public void OnCreate(ref SystemState state)
 		{
@@ -20,7 +20,7 @@ namespace Game
 
 			float deltaTime = SystemAPI.Time.DeltaTime;
 
-			foreach (RefRW<FireCooldown> cooldown in SystemAPI.Query<RefRW<FireCooldown>>())
+			foreach (RefRW<AttackCooldown> cooldown in SystemAPI.Query<RefRW<AttackCooldown>>())
 				cooldown.ValueRW.time = math.max(cooldown.ValueRW.time - deltaTime, 0);
 		}
 	}

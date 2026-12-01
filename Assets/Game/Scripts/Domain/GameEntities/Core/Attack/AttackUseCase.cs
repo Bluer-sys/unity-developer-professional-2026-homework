@@ -4,26 +4,26 @@ using Unity.Transforms;
 
 namespace Game
 {
-	public static class FireUseCase
+	public static class AttackUseCase
 	{
-		public static bool IsExpired(in this FireCooldown cooldown)
+		public static bool IsExpired(in this AttackCooldown cooldown)
 		{
 			return cooldown.time <= 0;
 		}
 
-		public static bool IsPlaying(in this FireCooldown cooldown)
+		public static bool IsPlaying(in this AttackCooldown cooldown)
 		{
 			return cooldown.time > 0;
 		}
 
-		public static void ResetTime(ref this FireCooldown cooldown)
+		public static void ResetTime(ref this AttackCooldown cooldown)
 		{
 			cooldown.time = cooldown.duration;
 		}
 
-		public static float3 GetFirePoint(in LocalTransform transform, in FireOffset fireOffset)
+		public static float3 GetAttackPoint(in LocalTransform transform, in AttackOffset attackOffset)
 		{
-			return transform.TransformPoint(fireOffset.value);
+			return transform.TransformPoint(attackOffset.value);
 		}
 
 		public static bool TryAimAtTarget(

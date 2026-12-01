@@ -5,7 +5,7 @@ using Unity.Entities;
 namespace Game
 {
 	[Serializable]
-	public struct FireSfx : IComponentData
+	public struct AttackSfx : IComponentData
 	{
 		public AudioEventKey value;
 	}

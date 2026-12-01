@@ -4,7 +4,7 @@ using Unity.Mathematics;
 
 namespace Game
 {
-	[BurstCompile, UpdateAfter(typeof(SwordsmanMeleeFireSystem)), UpdateAfter(typeof(ProjectileSystem))]
+	[BurstCompile, UpdateAfter(typeof(SwordsmanMeleeAttackSystem)), UpdateAfter(typeof(ProjectileSystem))]
 	public partial struct TakeDamageSystem : ISystem
 	{
 		public void OnCreate(ref SystemState state)

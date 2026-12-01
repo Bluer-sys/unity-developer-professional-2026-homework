@@ -25,7 +25,7 @@ namespace Game
 			double now = SystemAPI.Time.ElapsedTime;
 
 			foreach (var (request, requestEnabled, cooldown, health, team, range, transform, entity) in
-					 SystemAPI.Query<RefRO<FireRequest>, EnabledRefRW<FireRequest>, RefRW<FireCooldown>,
+					 SystemAPI.Query<RefRO<StartAttackRequest>, EnabledRefRW<StartAttackRequest>, RefRW<AttackCooldown>,
 						 RefRO<Health>, RefRO<Team>, RefRO<AttackDistance>, RefRW<LocalTransform>>()
 						 .WithDisabled<AttackWindup>()
 						 .WithEntityAccess())
@@ -39,7 +39,7 @@ namespace Game
 				if (SystemAPI.TryGetComponent(entity, out Ammo ammo) && ammo.value <= 0)
 					continue;
 
-				if (!FireUseCase.TryAimAtTarget(entity, target, team.ValueRO, range.ValueRO, ref transform.ValueRW,
+				if (!AttackUseCase.TryAimAtTarget(entity, target, team.ValueRO, range.ValueRO, ref transform.ValueRW,
 						teams, healths, transforms, projectilePrefabs))
 					continue;
 

@@ -57,7 +57,7 @@ MonoBehaviour:
   _attackDistance: 8
   _detectionRadius: 30
   _detectionCooldown: 1.2
-  _fireCooldown: 1.2
+  _attackCooldown: 1.2
   _deathCooldown: 1.5
   _ammo: 5
   _maxAmmo: 5
@@ -65,9 +65,9 @@ MonoBehaviour:
   _arrowReleaseDelay: 0.65
   _projectilePrefab: {fileID: 5883565171892982307, guid: a524751f5fc054ba9b0c9ca113234ee6,
     type: 3}
-  _fireOffset: {x: 0.39, y: 2.32, z: 1.34}
+  _attackOffset: {x: 0.39, y: 2.32, z: 1.34}
   _teamViewConfig: {fileID: 11400000, guid: 1d84769b4e2226e438437a7c2a370623, type: 2}
-  _fireSfx:
+  _attackSfx:
     _bank: {fileID: 11400000, guid: c0a00000000000000000000000000001, type: 2}
     _event: ArcherAttack
     _key: Combat.ArcherAttack
