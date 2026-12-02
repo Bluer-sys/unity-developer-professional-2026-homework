@@ -6,8 +6,7 @@ namespace Game
 	[Serializable]
 	public struct EnemyAI : IComponentData
 	{
-		public int unitIndex;
-		public bool hasSelectedUnit;
+		public UnitType selectedUnit;
 		public bool isWaitingForPurchase;
 	}
 }

@@ -34,24 +34,22 @@ namespace Game
 						 RefRO<Team>>()
 					 .WithAll<Player, UnitSpawnArea, PurchaseUnitEvent>())
 			{
-				bool canPurchase = isRunning && UnitUseCase.CanSpawn(state.EntityManager,
+				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
 					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
 
-				if (canPurchase)
+				for (var i = 0; i < requests.Length; i++)
 				{
-					for (var i = 0; i < requests.Length; i++)
-					{
-						if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item) || money.ValueRO.value < item.price)
-							continue;
+					if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item) ||
+						!UnitUseCase.CanPurchase(canSpawn, money.ValueRO.value, item.price))
+						continue;
 
-						money.ValueRW.value -= item.price;
-						spawnRequests.Add(new SpawnUnitRequest
-						{
-							unitType = item.unitType,
-							prefab = item.prefab,
-							price = item.price
-						});
-					}
+					money.ValueRW.value -= item.price;
+					spawnRequests.Add(new SpawnUnitRequest
+					{
+						unitType = item.unitType,
+						prefab = item.prefab,
+						price = item.price
+					});
 				}
 
 				requests.Clear();

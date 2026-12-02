@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Game
 {
-	public class AmmoAuthoring : MonoBehaviour
+	[DisallowMultipleComponent]
+	public sealed class AmmoAuthoring : MonoBehaviour
 	{
 		[SerializeField]
 		private int _value = 5;
@@ -14,7 +15,7 @@ namespace Game
 		[SerializeField]
 		private float _recoveryDuration = 2f;
 
-		public class AmmoBaker : Baker<AmmoAuthoring>
+		private sealed class Baker : Baker<AmmoAuthoring>
 		{
 			public override void Bake(AmmoAuthoring authoring)
 			{

@@ -1,10 +1,9 @@
 using Unity.Burst;
 using Unity.Entities;
-using Unity.Mathematics;
 
 namespace Game
 {
-	[BurstCompile, UpdateAfter(typeof(SwordsmanMeleeAttackSystem)), UpdateAfter(typeof(ProjectileSystem))]
+	[BurstCompile, UpdateAfter(typeof(ProjectileSystem))]
 	public partial struct TakeDamageSystem : ISystem
 	{
 		public void OnCreate(ref SystemState state)
@@ -32,7 +31,7 @@ namespace Game
 				for (var i = 0; i < requests.Length && health.ValueRO.IsAlive(); i++)
 				{
 					TakeDamageRequest request = requests[i];
-					var damage = (int)math.round(request.damage * (1f - armor.ValueRO.value));
+					int damage = HealthUseCase.GetDamageAfterArmor(request.damage, armor.ValueRO);
 
 					health.ValueRW.Reduce(damage);
 

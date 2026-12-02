@@ -22,7 +22,8 @@ namespace Game
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
+			bool isRunning = SystemAPI.GetSingleton<GameState>().IsRunning;
+			if (!isRunning)
 				return;
 
 			DynamicBuffer<UnitCatalogItem> catalog = SystemAPI.GetSingletonBuffer<UnitCatalogItem>(true);
@@ -48,26 +49,25 @@ namespace Game
 				if (enemyAI.ValueRO.isWaitingForPurchase)
 				{
 					if (events.Length > 0)
-						enemyAI.ValueRW.hasSelectedUnit = false;
+						enemyAI.ValueRW.selectedUnit = UnitType.None;
 					else if (requests.Length > 0)
 						continue;
 
 					enemyAI.ValueRW.isWaitingForPurchase = false;
 				}
 
-				if (!enemyAI.ValueRO.hasSelectedUnit)
-				{
-					enemyAI.ValueRW.unitIndex = _random.NextInt(catalog.Length);
-					enemyAI.ValueRW.hasSelectedUnit = true;
-				}
-
-				UnitCatalogItem item = catalog[enemyAI.ValueRO.unitIndex];
-
-				if (requests.Length > 0 || money.ValueRO.value < item.price)
+				if (catalog.IsEmpty || requests.Length > 0)
 					continue;
 
-				if (!UnitUseCase.CanSpawn(state.EntityManager,
-						team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value))
+				if (!catalog.TryGetItem(enemyAI.ValueRO.selectedUnit, out UnitCatalogItem item))
+				{
+					item = catalog[_random.NextInt(catalog.Length)];
+					enemyAI.ValueRW.selectedUnit = item.unitType;
+				}
+
+				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
+					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
+				if (!UnitUseCase.CanPurchase(canSpawn, money.ValueRO.value, item.price))
 					continue;
 
 				requests.Add(new PurchaseUnitRequest { unitType = item.unitType });

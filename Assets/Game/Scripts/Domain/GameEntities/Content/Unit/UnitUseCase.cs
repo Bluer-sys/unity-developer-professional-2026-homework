@@ -34,14 +34,20 @@ namespace Game
 			return false;
 		}
 
+		public static bool CanPurchase(bool canSpawn, int money, int price)
+		{
+			return canSpawn && money >= price;
+		}
+
 		public static bool CanSpawn(
 				EntityManager entityManager,
+				bool isRunning,
 				TeamType team,
 				Entity playerBase,
 				Entity enemyBase
 				)
 		{
-			if (!IsBaseAlive(entityManager, playerBase, out Team ownTeam) || ownTeam.value != team)
+			if (!isRunning || !IsBaseAlive(entityManager, playerBase, out Team ownTeam) || ownTeam.value != team)
 				return false;
 
 			if (!IsBaseAlive(entityManager, enemyBase, out Team enemyTeam) || enemyTeam.value == team)

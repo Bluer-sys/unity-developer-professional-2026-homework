@@ -84,11 +84,8 @@ namespace Game
 					TeamLookup,
 					HealthLookup);
 
-				if (target.value != Entity.Null &&
-					(!condition.Invoke(target.value) ||
-					 !TransformLookup.TryGetComponent(target.value, out LocalTransform targetTransform) ||
-					 (target.value != enemyBaseTarget.value &&
-					  math.distancesq(transform.Position, targetTransform.Position) > detectionRadius.value * detectionRadius.value)))
+				if (!DetectionUseCase.CanKeepTarget(target.value, enemyBaseTarget.value, transform.Position,
+						detectionRadius, condition, TransformLookup))
 					target.value = Entity.Null;
 
 				cooldown.time = math.max(cooldown.time - DeltaTime, 0f);
@@ -102,13 +99,8 @@ namespace Game
 					cooldown.time = cooldown.duration;
 				}
 
-				if (target.value != Entity.Null)
-					return;
-
-				Entity baseEntity = enemyBaseTarget.value;
-
-				if (baseEntity != Entity.Null && condition.Invoke(baseEntity) && TransformLookup.HasComponent(baseEntity))
-					target.value = baseEntity;
+				if (target.value == Entity.Null)
+					target.value = DetectionUseCase.GetEnemyBase(enemyBaseTarget.value, condition, TransformLookup);
 			}
 		}
 	}

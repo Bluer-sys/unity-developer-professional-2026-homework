@@ -1,6 +1,5 @@
 using Unity.Burst;
 using Unity.Entities;
-using Unity.Mathematics;
 using Unity.Transforms;
 
 namespace Game
@@ -70,23 +69,9 @@ namespace Game
 					continue;
 				}
 
-				float3 targetPosition = targetTransform.TransformPoint(offset.ValueRO.value);
-				float3 delta = targetPosition - transform.ValueRO.Position;
-				float stoppingDistance = stoppingDistanceRef.ValueRO.value;
-				float distanceSq = math.lengthsq(delta);
-
-				if (distanceSq > stoppingDistance * stoppingDistance)
-				{
-					float distance = math.sqrt(distanceSq);
-					float remainingDistance = distance - stoppingDistance;
-					float3 direction = delta / distance;
-					float movedDistance = MoveUseCase.MoveStep(ref transform.ValueRW, direction, in moveSpeed.ValueRO,
-						deltaTime, remainingDistance);
-					transform.ValueRW.Rotation = ProjectileUseCase.GetRotation(direction);
-
-					if (movedDistance < remainingDistance)
-						continue;
-				}
+				if (!ProjectileUseCase.AdvanceToTarget(ref transform.ValueRW, moveSpeed.ValueRO,
+						targetTransform.TransformPoint(offset.ValueRO.value), stoppingDistanceRef.ValueRO.value, deltaTime))
+					continue;
 
 				if (_takeDamageRequests.TryGetBuffer(target, out DynamicBuffer<TakeDamageRequest> damageRequests))
 					damageRequests.Add(new TakeDamageRequest

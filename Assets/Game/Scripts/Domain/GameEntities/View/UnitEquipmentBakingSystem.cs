@@ -27,10 +27,10 @@ namespace Game
 							 EntityQueryOptions.IgnoreComponentEnabledState)
 						 .WithEntityAccess())
 			{
-				if (!animations.TryGetComponent(lod.ValueRO.Group, out UnitAnimation animation))
+				if (!animations.TryGetComponent(lod.ValueRO.Group, out UnitAnimation animation) ||
+					!unitMaterials.TryGetComponent(animation.unit, out UnitMaterialBakingData palette))
 					continue;
 
-				UnitMaterialBakingData palette = unitMaterials[animation.unit];
 				var renderMeshes = state.EntityManager.GetSharedComponentManaged<RenderMeshArray>(entity);
 				if (renderMeshes.GetMaterial(meshInfo.ValueRO) != palette.blue.Value)
 					continue;

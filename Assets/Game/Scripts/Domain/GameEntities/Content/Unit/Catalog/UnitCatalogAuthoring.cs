@@ -19,12 +19,6 @@ namespace Game
 
 				foreach (UnitCardConfig card in authoring._catalog.Cards)
 				{
-					if (card.UnitType == UnitType.None)
-						continue;
-
-					if (items.TryGetItem(card.UnitType, out _))
-						continue;
-
 					items.Add(new UnitCatalogItem
 					{
 						unitType = card.UnitType,

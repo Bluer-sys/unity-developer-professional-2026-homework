@@ -54,7 +54,7 @@ namespace Game
 				_money = money;
 				_price = price;
 				_view.SetProgressCaption($"{money}/{price}");
-				_view.SetProgress(Mathf.Clamp01((float)money / price));
+				_view.SetProgress(price == 0 ? 1f : Mathf.Clamp01((float)money / price));
 			}
 
 			canPurchase &= isVisible && isActiveAndEnabled;

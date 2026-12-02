@@ -32,7 +32,6 @@ MonoBehaviour:
   _health: 1
   _moveSpeed: 20
   _stoppingDistance: 0.35
-  _damage: 3
   _lifetime: 3
   _targetOffset: {x: 0, y: 1, z: 0}
 --- !u!4 &6638863398131917904

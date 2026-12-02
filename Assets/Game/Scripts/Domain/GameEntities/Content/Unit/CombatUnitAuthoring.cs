@@ -1,11 +1,10 @@
-using Modules.AudioEvents;
 using Unity.Entities;
 using UnityEngine;
 
 namespace Game
 {
 	[DisallowMultipleComponent]
-	public abstract class CombatUnitAuthoring : MonoBehaviour
+	public sealed class CombatUnitAuthoring : MonoBehaviour
 	{
 		[Header("Unit")]
 		[SerializeField] private TeamType _team;
@@ -24,11 +23,6 @@ namespace Game
 		[SerializeField] private float _attackCooldown = 1f;
 		[SerializeField] private float _deathCooldown = 1f;
 
-		[Header("Presentation")]
-		[SerializeField] private TeamViewConfig _teamViewConfig;
-		[SerializeField] private AudioEventSerialized _attackSfx;
-
-		[BakeDerivedTypes]
 		private sealed class Baker : Baker<CombatUnitAuthoring>
 		{
 			public override void Bake(CombatUnitAuthoring authoring)
@@ -84,15 +78,6 @@ namespace Game
 
 				AddBuffer<TakeDamageRequest>(entity);
 				AddBuffer<TakeDamageEvent>(entity);
-				AddComponent(entity, new AttackSfx { value = authoring._attackSfx });
-
-				DependsOn(authoring._teamViewConfig);
-				AddComponent(entity, new UnitMaterialBakingData
-				{
-					blue = authoring._teamViewConfig.GetTeam(TeamType.Blue).Material,
-					red = authoring._teamViewConfig.GetTeam(TeamType.Red).Material
-				});
-				AddBuffer<UnitEquipment>(entity);
 			}
 		}
 	}

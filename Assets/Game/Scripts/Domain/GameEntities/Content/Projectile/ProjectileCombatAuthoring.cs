@@ -9,7 +9,6 @@ namespace Game
 		[SerializeField] private int _health = 1;
 		[SerializeField] private float _moveSpeed = 20f;
 		[SerializeField] private float _stoppingDistance = 0.35f;
-		[SerializeField] private int _damage = 2;
 		[SerializeField] private float _lifetime = 3f;
 		[SerializeField] private Vector3 _targetOffset = new(0f, 1f, 0f);
 
@@ -34,7 +33,7 @@ namespace Game
 				AddComponent(entity, new Instigator { value = Entity.Null });
 				AddComponent(entity, new MoveSpeed { value = authoring._moveSpeed });
 				AddComponent(entity, new StoppingDistance { value = authoring._stoppingDistance });
-				AddComponent(entity, new Damage { value = authoring._damage });
+				AddComponent<Damage>(entity);
 				AddComponent(entity, new Lifetime { value = authoring._lifetime });
 				AddComponent(entity, new TargetOffset { value = authoring._targetOffset });
 			}

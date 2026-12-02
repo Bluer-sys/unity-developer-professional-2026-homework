@@ -1,13 +1,10 @@
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace Game
 {
 	public sealed class PlayerAuthoring : MonoBehaviour
 	{
-		private const float MinimumIncomePeriod = 0.01f;
-
 		[SerializeField]
 		private TeamType _team;
 
@@ -39,16 +36,16 @@ namespace Game
 				AddComponent(entity, new Team { value = authoring._team });
 				AddComponent(entity, new PlayerBase { value = GetEntity(authoring._playerBase, TransformUsageFlags.Dynamic) });
 				AddComponent(entity, new EnemyBaseTarget { value = GetEntity(authoring._enemyBase, TransformUsageFlags.Dynamic) });
-				AddComponent(entity, new Money { value = math.max(authoring._initialMoney, 0) });
+				AddComponent(entity, new Money { value = authoring._initialMoney });
 				AddComponent(entity, new MoneyIncome
 				{
 					time = 0f,
-					duration = math.max(authoring._incomePeriod, MinimumIncomePeriod)
+					duration = authoring._incomePeriod
 				});
 				AddComponent(entity, new UnitSpawnArea
 				{
 					offset = authoring._spawnOffset,
-					radius = math.max(authoring._spawnRadius, 0f)
+					radius = authoring._spawnRadius
 				});
 				AddBuffer<PurchaseUnitRequest>(entity);
 				AddBuffer<SpawnUnitRequest>(entity);

@@ -3,8 +3,8 @@ using Unity.Entities;
 
 namespace Game
 {
-	[BurstCompile, UpdateAfter(typeof(AttackWindupSystem))]
-	public partial struct SwordsmanMeleeAttackSystem : ISystem
+	[BurstCompile, UpdateAfter(typeof(AttackWindupSystem)), UpdateBefore(typeof(TakeDamageSystem))]
+	public partial struct MeleeAttackSystem : ISystem
 	{
 		private BufferLookup<TakeDamageRequest> _takeDamageRequests;
 
@@ -24,7 +24,7 @@ namespace Game
 
 			foreach (var (request, damage, entity) in
 					 SystemAPI.Query<RefRO<AttackReadyRequest>, RefRO<Damage>>()
-						 .WithAll<Swordsman>()
+						 .WithAll<MeleeAttack>()
 						 .WithEntityAccess())
 			{
 				Entity target = request.ValueRO.target;

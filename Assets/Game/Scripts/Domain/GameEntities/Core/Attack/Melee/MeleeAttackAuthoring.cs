@@ -3,17 +3,16 @@ using UnityEngine;
 
 namespace Game
 {
-	public sealed class SwordsmanAuthoring : CombatUnitAuthoring
+	public sealed class MeleeAttackAuthoring : AttackAuthoring
 	{
-		[Header("Swordsman")]
 		[SerializeField] private float _meleeHitDelay = 0.4f;
 
-		private sealed class Baker : Baker<SwordsmanAuthoring>
+		private sealed class Baker : Baker<MeleeAttackAuthoring>
 		{
-			public override void Bake(SwordsmanAuthoring authoring)
+			public override void Bake(MeleeAttackAuthoring authoring)
 			{
 				Entity entity = GetEntity(TransformUsageFlags.Dynamic);
-				AddComponent<Swordsman>(entity);
+				AddComponent<MeleeAttack>(entity);
 				AddComponent(entity, new AttackWindup { delay = authoring._meleeHitDelay });
 				SetComponentEnabled<AttackWindup>(entity, false);
 			}

@@ -18,13 +18,8 @@ namespace Game
 
 		private void Awake()
 		{
-			var unitTypes = new HashSet<UnitType>();
-
 			foreach (UnitCardConfig config in _catalog.Cards)
 			{
-				if (!unitTypes.Add(config.UnitType))
-					continue;
-
 				UnitCardPresenter card = Instantiate(_cardPrefab, _cardsRoot, false);
 				card.Initialize(config, RequestPurchase);
 				_cards.Add(card);
@@ -72,18 +67,21 @@ namespace Game
 			int money = player != Entity.Null ? entityManager.GetComponentData<Money>(player).value : 0;
 			bool isRunning = _gameStateQuery.GetSingleton<GameState>().IsRunning;
 			bool hasCatalog = _catalogQuery.CalculateEntityCount() == 1;
-			
+
 			DynamicBuffer<UnitCatalogItem> catalog = hasCatalog
 				? _catalogQuery.GetSingletonBuffer<UnitCatalogItem>(true)
 				: default;
-			
+
 			Entity playerBase = player != Entity.Null
 				? entityManager.GetComponentData<PlayerBase>(player).value
 				: Entity.Null;
-			
+
 			Entity targetBase = player != Entity.Null
 				? entityManager.GetComponentData<EnemyBaseTarget>(player).value
 				: Entity.Null;
+
+			bool canSpawn = player != Entity.Null &&
+				UnitUseCase.CanSpawn(entityManager, isRunning, TeamType.Blue, playerBase, targetBase);
 
 			foreach (UnitCardPresenter card in _cards)
 			{
@@ -93,8 +91,7 @@ namespace Game
 					continue;
 				}
 
-				bool canPurchase = isRunning && player != Entity.Null && money >= item.price &&
-					UnitUseCase.CanSpawn(entityManager, TeamType.Blue, playerBase, targetBase);
+				bool canPurchase = UnitUseCase.CanPurchase(canSpawn, money, item.price);
 
 				card.Refresh(money, item.price, true, canPurchase);
 			}
@@ -121,7 +118,7 @@ namespace Game
 				ComponentType.ReadOnly<EnemyBaseTarget>(),
 				ComponentType.ReadOnly<Money>(),
 				ComponentType.ReadWrite<PurchaseUnitRequest>());
-			
+
 			_gameStateQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GameState>());
 			_catalogQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitCatalogItem>());
 			return true;
