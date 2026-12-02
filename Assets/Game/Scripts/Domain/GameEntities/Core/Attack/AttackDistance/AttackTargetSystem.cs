@@ -63,7 +63,7 @@ namespace Game
 				float attackRange = attackDistance.ValueRO.value;
 				float distanceSq = math.lengthsq(delta);
 
-				if (distanceSq > attackRange * attackRange)
+				if (!AttackUseCase.IsInRange(distanceSq, attackRange))
 				{
 					float distance = math.sqrt(distanceSq);
 					moveRequestValue.ValueRW.direction = delta / distance;

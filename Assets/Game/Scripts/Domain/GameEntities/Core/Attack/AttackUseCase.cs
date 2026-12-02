@@ -6,6 +6,14 @@ namespace Game
 {
 	public static class AttackUseCase
 	{
+		private const float AttackRangeTolerance = 0.0001f;
+
+		public static bool IsInRange(float distanceSq, float attackRange)
+		{
+			float rangeWithTolerance = attackRange + AttackRangeTolerance;
+			return distanceSq <= rangeWithTolerance * rangeWithTolerance;
+		}
+
 		public static bool IsExpired(in this AttackCooldown cooldown)
 		{
 			return cooldown.time <= 0;
@@ -43,7 +51,7 @@ namespace Game
 				return false;
 
 			float3 delta = targetTransform.Position - transform.Position;
-			if (math.lengthsq(delta) > range.value * range.value)
+			if (!IsInRange(math.lengthsq(delta), range.value))
 				return false;
 
 			if (projectilePrefabs.HasComponent(attacker))
