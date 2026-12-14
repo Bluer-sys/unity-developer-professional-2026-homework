@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 
@@ -5,88 +7,70 @@ namespace Game
 {
 	public sealed class BaseHealthPresenter : MonoBehaviour
 	{
-		[SerializeField] private TeamType _team;
-		[SerializeField] private HealthView _view;
+		[SerializeField] private HealthView[] _views;
 
+		private readonly Dictionary<TeamType, (int health, int maxHealth)> _healthByTeam = new();
 		private World _world;
-		private EntityQuery _basesQuery;
-		private int _health;
-		private int _maxHealth;
-
-		private void OnEnable()
-		{
-			SetValues(0, 0);
-		}
+		private EntityQuery? _basesQuery;
 
 		private void OnDisable()
 		{
-			Disconnect();
+			ReleaseQuery();
 		}
 
 		private void LateUpdate()
 		{
-			if (!TryConnect())
+			World world = World.DefaultGameObjectInjectionWorld;
+			if (world != null && !world.IsCreated)
+				world = null;
+
+			if (_world != world)
 			{
-				SetValues(0, 0);
-				return;
+				ReleaseQuery();
+				_healthByTeam.Clear();
+				_world = world;
 			}
 
-			EntityManager entityManager = _world.EntityManager;
-			Entity playerBase = _basesQuery.GetEntityByTeam(entityManager, _team);
-
-			if (playerBase == Entity.Null)
+			foreach (HealthView view in _views)
 			{
-				SetValues(0, Mathf.Max(_maxHealth, 0));
-				return;
+				_healthByTeam.TryGetValue(view.Team, out var previous);
+				_healthByTeam[view.Team] = (0, previous.maxHealth);
 			}
 
-			int maxHealth = Mathf.Max(entityManager.GetComponentData<MaxHealth>(playerBase).value, 0);
-			int health = Mathf.Clamp(entityManager.GetComponentData<Health>(playerBase).value, 0, maxHealth);
-			SetValues(health, maxHealth);
+			if (world != null)
+				ReadBaseHealth(world.EntityManager);
+
+			foreach (HealthView view in _views)
+			{
+				var (health, maxHealth) = _healthByTeam[view.Team];
+				view.SetHealth(health, maxHealth);
+			}
 		}
 
-		private bool TryConnect()
+		private void ReadBaseHealth(EntityManager entityManager)
 		{
-			World world = World.DefaultGameObjectInjectionWorld;
-
-			if (_world == world && 
-				world != null && 
-				world.IsCreated)
-				return true;
-
-			Disconnect();
-			SetValues(0, 0);
-
-			if (world == null || !world.IsCreated)
-				return false;
-
-			_world = world;
-			_basesQuery = world.EntityManager.CreateEntityQuery(
+			_basesQuery ??= entityManager.CreateEntityQuery(
 				ComponentType.ReadOnly<Base>(),
 				ComponentType.ReadOnly<Team>(),
 				ComponentType.ReadOnly<Health>(),
 				ComponentType.ReadOnly<MaxHealth>());
-			return true;
+
+			using NativeArray<Entity> bases = _basesQuery.Value.ToEntityArray(Allocator.Temp);
+			foreach (Entity entity in bases)
+			{
+				TeamType team = entityManager.GetComponentData<Team>(entity).value;
+				int maxHealth = Mathf.Max(entityManager.GetComponentData<MaxHealth>(entity).value, 0);
+				int health = Mathf.Clamp(entityManager.GetComponentData<Health>(entity).value, 0, maxHealth);
+				_healthByTeam[team] = (health, maxHealth);
+			}
 		}
 
-		private void Disconnect()
+		private void ReleaseQuery()
 		{
 			if (_world != null && _world.IsCreated)
-				_basesQuery.Dispose();
+				_basesQuery?.Dispose();
 
-			_world = null;
-			_basesQuery = default;
-		}
-
-		private void SetValues(int health, int maxHealth)
-		{
-			if (_health == health && _maxHealth == maxHealth)
-				return;
-
-			_health = health;
-			_maxHealth = maxHealth;
-			_view.HealthText = $"{health}/{maxHealth}";
-			_view.HealthProgress = (float)health / maxHealth;
+			_basesQuery = null;
 		}
 	}
 }

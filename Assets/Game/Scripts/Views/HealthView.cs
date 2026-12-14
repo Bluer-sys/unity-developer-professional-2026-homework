@@ -5,19 +5,14 @@ namespace Game
 {
 	public sealed class HealthView : MonoBehaviour
 	{
+		[field: SerializeField] public TeamType Team { get; private set; }
 		[SerializeField] private TMP_Text _healthValue;
 		[SerializeField] private ProgressBarPro _healthProgressBar;
 
-		public float HealthProgress
+		public void SetHealth(int health, int maxHealth)
 		{
-			get => _healthProgressBar.Value;
-			set => _healthProgressBar.Value = value;
-		}
-
-		public string HealthText
-		{
-			get => _healthValue.text;
-			set => _healthValue.text = value;
+			_healthValue.text = $"{health}/{maxHealth}";
+			_healthProgressBar.SetValue(health, maxHealth);
 		}
 	}
 }
