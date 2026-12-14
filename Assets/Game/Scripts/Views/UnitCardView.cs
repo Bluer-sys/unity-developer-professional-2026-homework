@@ -1,47 +1,49 @@
-﻿using TMPro;
+﻿using System;
+using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Game
 {
 	public sealed class UnitCardView : MonoBehaviour
 	{
-		public event UnityAction OnClicked
-		{
-			add => _button.onClick.AddListener(value);
-			remove => _button.onClick.RemoveListener(value);
-		}
+		public event Action OnClicked;
 
-		[SerializeField] private Image _icon;
-		[SerializeField] private TMP_Text _name;
 		[SerializeField] private TMP_Text _progress;
 		[SerializeField] private ProgressBarPro _progressBar;
 		[SerializeField] private Button _button;
 
-		public void SetIcon(Sprite icon)
+		public void SetVisible(bool isVisible)
 		{
-			_icon.sprite = icon;
+			if (gameObject.activeSelf != isVisible)
+				gameObject.SetActive(isVisible);
 		}
 
-		public void SetName(string unitName)
+		public void SetProgress(string caption, float progress)
 		{
-			_name.text = unitName;
+			_progress.text = caption;
+			_progressBar.SetValue(progress);
 		}
 
-		public void SetProgressCaption(string progress)
+		public void SetInteractable(bool interactable)
 		{
-			_progress.text = progress;
+			_button.interactable = interactable;
 		}
 
-		public void SetProgress(float value)
+		private void OnEnable()
 		{
-			_progressBar.SetValue(value);
+			_button.onClick.AddListener(HandleClick);
 		}
 
-		public void SetEnabled(bool state)
+		private void OnDisable()
 		{
-			_button.interactable = state;
+			_button.onClick.RemoveListener(HandleClick);
+		}
+
+		private void HandleClick()
+		{
+			if (_button.IsInteractable())
+				OnClicked?.Invoke();
 		}
 	}
 }

@@ -5,71 +5,43 @@ namespace Game
 {
 	public sealed class UnitCardPresenter : MonoBehaviour
 	{
+		public event Action<UnitType> PurchaseRequested;
+
+		[field: SerializeField] public UnitType UnitType { get; private set; }
 		[SerializeField] private UnitCardView _view;
-
-		private Action<UnitType> _purchase;
-		private bool _canPurchase;
-		private int _money = -1;
-		private int _price = -1;
-
-		public UnitType UnitType { get; private set; }
-		public int ConfiguredPrice { get; private set; }
-
-		public void Initialize(UnitCardConfig config, Action<UnitType> purchase)
-		{
-			_purchase = purchase;
-			UnitType = config.UnitType;
-			ConfiguredPrice = config.Price;
-			_canPurchase = false;
-			_money = -1;
-			_price = -1;
-
-			_view.SetName(config.Name);
-			_view.SetIcon(config.Icon);
-			_view.SetEnabled(false);
-		}
 
 		private void OnEnable()
 		{
-			_view.OnClicked += OnClicked;
-			_canPurchase = false;
-			_view.SetEnabled(false);
+			_view.OnClicked += RequestPurchase;
+			_view.SetInteractable(false);
 		}
 
 		private void OnDisable()
 		{
-			_canPurchase = false;
-
-			_view.OnClicked -= OnClicked;
-			_view.SetEnabled(false);
+			_view.OnClicked -= RequestPurchase;
+			_view.SetInteractable(false);
 		}
 
-		public void Refresh(int money, int price, bool isVisible, bool canPurchase)
+		public void Refresh(int money, int price, bool canSpawn)
 		{
-			if (gameObject.activeSelf != isVisible)
-				gameObject.SetActive(isVisible);
+			float progress = price == 0 ? 1f : Mathf.Clamp01((float)money / price);
+			bool canPurchase = UnitUseCase.CanPurchase(canSpawn, money, price);
 
-			if (_money != money || _price != price)
-			{
-				_money = money;
-				_price = price;
-				_view.SetProgressCaption($"{money}/{price}");
-				_view.SetProgress(price == 0 ? 1f : Mathf.Clamp01((float)money / price));
-			}
-
-			canPurchase &= isVisible && isActiveAndEnabled;
-
-			if (_canPurchase != canPurchase)
-			{
-				_canPurchase = canPurchase;
-				_view.SetEnabled(canPurchase);
-			}
+			_view.SetVisible(true);
+			_view.SetProgress($"{money}/{price}", progress);
+			_view.SetInteractable(canPurchase);
 		}
 
-		private void OnClicked()
+		public void SetUnavailable(bool isVisible)
 		{
-			if (isActiveAndEnabled && _canPurchase)
-				_purchase(UnitType);
+			_view.SetVisible(isVisible);
+			_view.SetProgress(string.Empty, 0f);
+			_view.SetInteractable(false);
+		}
+
+		private void RequestPurchase()
+		{
+			PurchaseRequested?.Invoke(UnitType);
 		}
 	}
 }

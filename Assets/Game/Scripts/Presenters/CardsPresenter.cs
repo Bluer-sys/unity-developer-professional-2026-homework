@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 
@@ -6,101 +7,112 @@ namespace Game
 {
 	public sealed class CardsPresenter : MonoBehaviour
 	{
-		[SerializeField] private UnitCardsCatalog _catalog;
-		[SerializeField] private UnitCardPresenter _cardPrefab;
-		[SerializeField] private Transform _cardsRoot;
+		[SerializeField] private UnitCardPresenter[] _cards;
 
-		private readonly List<UnitCardPresenter> _cards = new();
+		private readonly Dictionary<UnitType, int> _prices = new();
 		private World _world;
-		private EntityQuery _playersQuery;
-		private EntityQuery _gameStateQuery;
-		private EntityQuery _catalogQuery;
-
-		private void Awake()
-		{
-			foreach (UnitCardConfig config in _catalog.Cards)
-			{
-				UnitCardPresenter card = Instantiate(_cardPrefab, _cardsRoot, false);
-				card.Initialize(config, RequestPurchase);
-				_cards.Add(card);
-			}
-		}
+		private EntityQuery _cardsQuery;
+		private Entity _player;
+		private Entity _gameState;
 
 		private void OnEnable()
 		{
 			foreach (UnitCardPresenter card in _cards)
+			{
+				card.PurchaseRequested += RequestPurchase;
 				card.enabled = true;
-
-			ResetViews();
+			}
 		}
 
 		private void OnDisable()
 		{
-			foreach (UnitCardPresenter card in _cards)
-			{
-				if (card != null)
-					card.enabled = false;
-			}
-
 			Disconnect();
-		}
 
-		private void OnDestroy()
-		{
 			foreach (UnitCardPresenter card in _cards)
 			{
-				if (card != null)
-					Destroy(card.gameObject);
+				if (card == null)
+					continue;
+
+				card.PurchaseRequested -= RequestPurchase;
+				card.enabled = false;
 			}
 		}
 
 		private void LateUpdate()
 		{
-			if (!TryConnect() || _gameStateQuery.CalculateEntityCount() != 1)
+			int money = 0;
+			bool canSpawn = false;
+
+			if (TryConnect())
 			{
-				ResetViews();
-				return;
+				EntityManager entityManager = _world.EntityManager;
+				ReadEntities(entityManager);
+
+				if (_player != Entity.Null && _gameState != Entity.Null)
+				{
+					money = entityManager.GetComponentData<Money>(_player).value;
+					bool isRunning = entityManager.GetComponentData<GameState>(_gameState).IsRunning;
+					TeamType team = entityManager.GetComponentData<Team>(_player).value;
+					Entity playerBase = entityManager.GetComponentData<PlayerBase>(_player).value;
+					Entity enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(_player).value;
+					canSpawn = UnitUseCase.CanSpawn(entityManager, isRunning, team, playerBase, enemyBase);
+				}
 			}
-
-			EntityManager entityManager = _world.EntityManager;
-			Entity player = _playersQuery.GetEntityByTeam(entityManager, TeamType.Blue);
-			int money = player != Entity.Null ? entityManager.GetComponentData<Money>(player).value : 0;
-			bool isRunning = _gameStateQuery.GetSingleton<GameState>().IsRunning;
-			bool hasCatalog = _catalogQuery.CalculateEntityCount() == 1;
-
-			DynamicBuffer<UnitCatalogItem> catalog = hasCatalog
-				? _catalogQuery.GetSingletonBuffer<UnitCatalogItem>(true)
-				: default;
-
-			Entity playerBase = player != Entity.Null
-				? entityManager.GetComponentData<PlayerBase>(player).value
-				: Entity.Null;
-
-			Entity targetBase = player != Entity.Null
-				? entityManager.GetComponentData<EnemyBaseTarget>(player).value
-				: Entity.Null;
-
-			bool canSpawn = player != Entity.Null &&
-				UnitUseCase.CanSpawn(entityManager, isRunning, TeamType.Blue, playerBase, targetBase);
 
 			foreach (UnitCardPresenter card in _cards)
 			{
-				if (!hasCatalog || !catalog.TryGetItem(card.UnitType, out UnitCatalogItem item))
+				if (_prices.TryGetValue(card.UnitType, out int price))
+					card.Refresh(money, price, canSpawn);
+				else
+					card.SetUnavailable(isVisible: _gameState == Entity.Null);
+			}
+		}
+
+		private void ReadEntities(EntityManager entityManager)
+		{
+			_player = Entity.Null;
+			_gameState = Entity.Null;
+			_prices.Clear();
+
+			Entity catalog = Entity.Null;
+			int gameStateCount = 0;
+			int catalogCount = 0;
+
+			using NativeArray<Entity> entities = _cardsQuery.ToEntityArray(Allocator.Temp);
+			foreach (Entity entity in entities)
+			{
+				if (entityManager.HasComponent<Player>(entity))
+					_player = entity;
+
+				if (entityManager.HasComponent<GameState>(entity))
 				{
-					card.Refresh(money, card.ConfiguredPrice, false, false);
-					continue;
+					_gameState = entity;
+					gameStateCount++;
 				}
 
-				bool canPurchase = UnitUseCase.CanPurchase(canSpawn, money, item.price);
-
-				card.Refresh(money, item.price, true, canPurchase);
+				if (entityManager.HasBuffer<UnitCatalogItem>(entity))
+				{
+					catalog = entity;
+					catalogCount++;
+				}
 			}
+
+			if (gameStateCount != 1)
+			{
+				_gameState = Entity.Null;
+				return;
+			}
+
+			if (catalogCount != 1)
+				return;
+
+			foreach (UnitCatalogItem item in entityManager.GetBuffer<UnitCatalogItem>(catalog, isReadOnly: true))
+				_prices[item.unitType] = item.price;
 		}
 
 		private bool TryConnect()
 		{
 			World world = World.DefaultGameObjectInjectionWorld;
-
 			if (_world == world && world != null && world.IsCreated)
 				return true;
 
@@ -109,58 +121,39 @@ namespace Game
 			if (world == null || !world.IsCreated)
 				return false;
 
+			using var builder = new EntityQueryBuilder(Allocator.Temp);
+			_cardsQuery = builder
+				.WithAny<Player, GameState, UnitCatalogItem>()
+				.WithNone<EnemyAI>()
+				.Build(world.EntityManager);
 			_world = world;
-			EntityManager entityManager = world.EntityManager;
-			_playersQuery = entityManager.CreateEntityQuery(
-				ComponentType.ReadOnly<Player>(),
-				ComponentType.ReadOnly<Team>(),
-				ComponentType.ReadOnly<PlayerBase>(),
-				ComponentType.ReadOnly<EnemyBaseTarget>(),
-				ComponentType.ReadOnly<Money>(),
-				ComponentType.ReadWrite<PurchaseUnitRequest>());
-
-			_gameStateQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GameState>());
-			_catalogQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitCatalogItem>());
 			return true;
 		}
 
 		private void Disconnect()
 		{
 			if (_world != null && _world.IsCreated)
-			{
-				_playersQuery.Dispose();
-				_gameStateQuery.Dispose();
-				_catalogQuery.Dispose();
-			}
+				_cardsQuery.Dispose();
 
 			_world = null;
-			_playersQuery = default;
-			_gameStateQuery = default;
-			_catalogQuery = default;
+			_cardsQuery = default;
+			_player = Entity.Null;
+			_gameState = Entity.Null;
+			_prices.Clear();
 		}
 
 		private void RequestPurchase(UnitType unitType)
 		{
-			if (!isActiveAndEnabled || !TryConnect() || _gameStateQuery.CalculateEntityCount() != 1)
-				return;
-
-			if (!_gameStateQuery.GetSingleton<GameState>().IsRunning)
+			if (!isActiveAndEnabled || _world == null || !_world.IsCreated || _world != World.DefaultGameObjectInjectionWorld)
 				return;
 
 			EntityManager entityManager = _world.EntityManager;
-			Entity player = _playersQuery.GetEntityByTeam(entityManager, TeamType.Blue);
-
-			if (player == Entity.Null)
+			if (!entityManager.Exists(_player) ||
+				!entityManager.HasComponent<GameState>(_gameState) ||
+				!entityManager.GetComponentData<GameState>(_gameState).IsRunning)
 				return;
 
-			DynamicBuffer<PurchaseUnitRequest> requests = entityManager.GetBuffer<PurchaseUnitRequest>(player);
-			requests.Add(new PurchaseUnitRequest { unitType = unitType });
-		}
-
-		private void ResetViews()
-		{
-			foreach (UnitCardPresenter card in _cards)
-				card.Refresh(0, card.ConfiguredPrice, true, false);
+			entityManager.GetBuffer<PurchaseUnitRequest>(_player).Add(new PurchaseUnitRequest { unitType = unitType });
 		}
 	}
 }

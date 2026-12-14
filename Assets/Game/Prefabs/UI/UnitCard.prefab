@@ -537,8 +537,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80a9827c17564c788edec611f68dc85a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _icon: {fileID: 6533798571815451972}
-  _name: {fileID: 8241962391841688319}
   _progress: {fileID: 9051964555971390951}
   _progressBar: {fileID: 6682982606028936814}
   _button: {fileID: 1004058209433697478}
@@ -554,6 +552,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d66b0000000000000000000000000002, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.UnitCardPresenter
+  <UnitType>k__BackingField: 0
   _view: {fileID: 6172936870883116238}
 --- !u!114 &3187767415685585874
 MonoBehaviour:
