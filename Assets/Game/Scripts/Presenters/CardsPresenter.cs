@@ -43,31 +43,39 @@ namespace Game
 
 		private void LateUpdate()
 		{
+			EntityManager entityManager = default;
+			bool isRunning = false;
+			TeamType team = default;
+			Entity playerBase = Entity.Null;
+			Entity enemyBase = Entity.Null;
 			int money = 0;
-			bool canSpawn = false;
 
 			if (TryConnect())
 			{
-				EntityManager entityManager = _world.EntityManager;
+				entityManager = _world.EntityManager;
 				ReadEntities(entityManager);
 
 				if (_player != Entity.Null && _gameState != Entity.Null)
 				{
 					money = entityManager.GetComponentData<Money>(_player).value;
-					bool isRunning = entityManager.GetComponentData<GameState>(_gameState).IsRunning;
-					TeamType team = entityManager.GetComponentData<Team>(_player).value;
-					Entity playerBase = entityManager.GetComponentData<PlayerBase>(_player).value;
-					Entity enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(_player).value;
-					canSpawn = UnitUseCase.CanSpawn(entityManager, isRunning, team, playerBase, enemyBase);
+					isRunning = entityManager.GetComponentData<GameState>(_gameState).IsRunning;
+					team = entityManager.GetComponentData<Team>(_player).value;
+					playerBase = entityManager.GetComponentData<PlayerBase>(_player).value;
+					enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(_player).value;
 				}
 			}
 
 			foreach (UnitCardPresenter card in _cards)
 			{
-				if (_prices.TryGetValue(card.UnitType, out int price))
-					card.Refresh(money, price, canSpawn);
-				else
+				if (!_prices.TryGetValue(card.UnitType, out int price))
+				{
 					card.SetUnavailable(isVisible: _gameState == Entity.Null);
+					continue;
+				}
+
+				bool canPurchase = UnitUseCase.CanPurchase(entityManager, isRunning, team,
+					playerBase, enemyBase, money, price);
+				card.Refresh(money, price, canPurchase);
 			}
 		}
 

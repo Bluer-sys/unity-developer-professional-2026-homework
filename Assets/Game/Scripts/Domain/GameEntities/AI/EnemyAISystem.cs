@@ -65,9 +65,8 @@ namespace Game
 					enemyAI.ValueRW.selectedUnit = item.unitType;
 				}
 
-				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
-					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
-				if (!UnitUseCase.CanPurchase(canSpawn, money.ValueRO.value, item.price))
+				if (!UnitUseCase.CanPurchase(state.EntityManager, isRunning, team.ValueRO.value,
+					playerBase.ValueRO.value, enemyBase.ValueRO.value, money.ValueRO.value, item.price))
 					continue;
 
 				requests.Add(new PurchaseUnitRequest { unitType = item.unitType });

@@ -29,10 +29,9 @@ namespace Game
 			return wasClicked;
 		}
 
-		public void Refresh(int money, int price, bool canSpawn)
+		public void Refresh(int money, int price, bool canPurchase)
 		{
 			float progress = price == 0 ? 1f : Mathf.Clamp01((float)money / price);
-			bool canPurchase = UnitUseCase.CanPurchase(canSpawn, money, price);
 
 			_view.SetVisible(true);
 			_view.SetProgress($"{money}/{price}", progress);

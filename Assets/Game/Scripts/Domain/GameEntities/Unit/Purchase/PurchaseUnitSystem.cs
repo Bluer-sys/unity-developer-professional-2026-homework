@@ -34,13 +34,14 @@ namespace Game
 						 RefRO<Team>>()
 					 .WithAll<Player, UnitSpawnArea, PurchaseUnitEvent>())
 			{
-				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
-					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
+				if (requests.IsEmpty)
+					continue;
 
 				for (var i = 0; i < requests.Length; i++)
 				{
 					if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item) ||
-						!UnitUseCase.CanPurchase(canSpawn, money.ValueRO.value, item.price))
+						!UnitUseCase.CanPurchase(state.EntityManager, isRunning, team.ValueRO.value,
+							playerBase.ValueRO.value, enemyBase.ValueRO.value, money.ValueRO.value, item.price))
 						continue;
 
 					money.ValueRW.value -= item.price;

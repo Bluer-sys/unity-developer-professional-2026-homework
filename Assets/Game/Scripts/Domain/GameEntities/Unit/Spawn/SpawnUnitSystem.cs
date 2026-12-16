@@ -44,6 +44,9 @@ namespace Game
 					 .WithAll<Player, PurchaseUnitEvent>()
 					 .WithEntityAccess())
 			{
+				if (requests.IsEmpty)
+					continue;
+
 				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
 					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
 
