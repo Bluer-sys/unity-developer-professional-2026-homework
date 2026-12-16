@@ -16,6 +16,7 @@ namespace Game
 			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<EnemyAI>();
 			state.RequireForUpdate<UnitCatalogItem>();
+			
 			_random = new Random(RandomSeed);
 		}
 
@@ -28,7 +29,6 @@ namespace Game
 						 RefRW<EnemyAI> enemyAI,
 						 RefRO<Money> money,
 						 DynamicBuffer<PurchaseUnitRequest> requests,
-						 EnabledRefRO<SpawnUnitEvent> spawnUnitEvent,
 						 RefRO<PlayerBase> playerBase,
 						 RefRO<EnemyBaseTarget> enemyBase,
 						 RefRO<Team> team
@@ -36,7 +36,6 @@ namespace Game
 						 RefRW<EnemyAI>,
 						 RefRO<Money>,
 						 DynamicBuffer<PurchaseUnitRequest>,
-						 EnabledRefRO<SpawnUnitEvent>,
 						 RefRO<PlayerBase>,
 						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>>()
@@ -45,9 +44,7 @@ namespace Game
 			{
 				if (enemyAI.ValueRO.isWaitingForPurchase)
 				{
-					if (spawnUnitEvent.ValueRO)
-						enemyAI.ValueRW.selectedUnit = UnitType.None;
-					else if (requests.Length > 0)
+					if (requests.Length > 0)
 						continue;
 
 					enemyAI.ValueRW.isWaitingForPurchase = false;

@@ -19,8 +19,12 @@ namespace Game
 			bool playerBaseDestroyed = false;
 			bool enemyBaseDestroyed = false;
 
-			foreach (RefRO<Team> team in SystemAPI.Query<RefRO<Team>>().WithAll<Base, DeathEvent>())
+			foreach ((RefRO<Team> team, RefRO<Health> health) in SystemAPI.Query<RefRO<Team>, RefRO<Health>>()
+				.WithAll<Base>())
 			{
+				if (!health.ValueRO.IsDead())
+					continue;
+
 				if (team.ValueRO.value == TeamType.Blue)
 					playerBaseDestroyed = true;
 				else if (team.ValueRO.value == TeamType.Red)
@@ -35,6 +39,7 @@ namespace Game
 			{
 				value = playerBaseDestroyed ? GameStatus.Loss : GameStatus.Win
 			});
+			
 			SystemAPI.SetComponentEnabled<GameOverEvent>(gameContext, true);
 			state.EntityManager.RemoveComponent<GameRunningTag>(gameContext);
 		}
