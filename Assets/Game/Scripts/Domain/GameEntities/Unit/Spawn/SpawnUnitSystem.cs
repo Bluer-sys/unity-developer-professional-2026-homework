@@ -17,12 +17,14 @@ namespace Game
 		{
 			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<SpawnUnitRequest>();
+			state.RequireForUpdate<UnitCatalogItem>();
 			_random = new Random(RandomSeed);
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
+			DynamicBuffer<UnitCatalogItem> catalog = SystemAPI.GetSingletonBuffer<UnitCatalogItem>(true);
 			using var ecb = new EntityCommandBuffer(Allocator.Temp);
 
 			foreach ((
@@ -45,13 +47,20 @@ namespace Game
 				if (requests.IsEmpty)
 					continue;
 
+				bool hasSpawned = false;
 				for (var i = 0; i < requests.Length; i++)
 				{
-					SpawnUnit(state.EntityManager, ecb, requests[i].prefab, playerBase.ValueRO.value,
+					if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item))
+						continue;
+
+					SpawnUnit(state.EntityManager, ecb, item.prefab, playerBase.ValueRO.value,
 						team.ValueRO, enemyBase.ValueRO, spawnArea.ValueRO);
+					hasSpawned = true;
 				}
 
-				ecb.SetComponentEnabled<SpawnUnitEvent>(player, true);
+				if (hasSpawned)
+					ecb.SetComponentEnabled<SpawnUnitEvent>(player, true);
+
 				requests.Clear();
 			}
 

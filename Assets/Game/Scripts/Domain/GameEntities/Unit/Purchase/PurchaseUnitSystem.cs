@@ -44,7 +44,7 @@ namespace Game
 						continue;
 
 					money.ValueRW.value -= item.price;
-					spawnRequests.Add(new SpawnUnitRequest { prefab = item.prefab });
+					spawnRequests.Add(new SpawnUnitRequest { unitType = item.unitType });
 				}
 
 				requests.Clear();

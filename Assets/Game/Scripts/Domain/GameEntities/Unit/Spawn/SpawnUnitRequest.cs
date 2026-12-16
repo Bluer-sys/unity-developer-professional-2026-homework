@@ -6,6 +6,6 @@ namespace Game
 	[Serializable, InternalBufferCapacity(4)]
 	public struct SpawnUnitRequest : IBufferElementData
 	{
-		public Entity prefab;
+		public UnitType unitType;
 	}
 }
