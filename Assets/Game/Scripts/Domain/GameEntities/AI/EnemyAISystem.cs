@@ -40,7 +40,7 @@ namespace Game
 						 RefRO<PlayerBase>,
 						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>>()
-					 .WithAll<Player, UnitSpawnArea, SpawnUnitRequest>()
+					 .WithAll<Player, SpawnUnitRequest>()
 					 .WithPresent<SpawnUnitEvent>())
 			{
 				if (enemyAI.ValueRO.isWaitingForPurchase)
