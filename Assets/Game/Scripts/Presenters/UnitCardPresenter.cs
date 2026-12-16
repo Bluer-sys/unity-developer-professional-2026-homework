@@ -1,25 +1,32 @@
-using System;
 using UnityEngine;
 
 namespace Game
 {
 	public sealed class UnitCardPresenter : MonoBehaviour
 	{
-		public event Action<UnitType> PurchaseRequested;
-
 		[field: SerializeField] public UnitType UnitType { get; private set; }
 		[SerializeField] private UnitCardView _view;
 
+		public bool IsClicked { get; private set; }
+
 		private void OnEnable()
 		{
-			_view.OnClicked += RequestPurchase;
+			_view.OnClicked += HandleClick;
 			_view.SetInteractable(false);
 		}
 
 		private void OnDisable()
 		{
-			_view.OnClicked -= RequestPurchase;
+			_view.OnClicked -= HandleClick;
+			IsClicked = false;
 			_view.SetInteractable(false);
+		}
+
+		public bool ConsumeClick()
+		{
+			bool wasClicked = IsClicked;
+			IsClicked = false;
+			return wasClicked;
 		}
 
 		public void Refresh(int money, int price, bool canSpawn)
@@ -39,9 +46,9 @@ namespace Game
 			_view.SetInteractable(false);
 		}
 
-		private void RequestPurchase()
+		private void HandleClick()
 		{
-			PurchaseRequested?.Invoke(UnitType);
+			IsClicked = true;
 		}
 	}
 }

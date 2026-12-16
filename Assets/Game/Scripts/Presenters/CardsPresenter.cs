@@ -18,10 +18,7 @@ namespace Game
 		private void OnEnable()
 		{
 			foreach (UnitCardPresenter card in _cards)
-			{
-				card.PurchaseRequested += RequestPurchase;
 				card.enabled = true;
-			}
 		}
 
 		private void OnDisable()
@@ -30,11 +27,17 @@ namespace Game
 
 			foreach (UnitCardPresenter card in _cards)
 			{
-				if (card == null)
-					continue;
+				if (card != null)
+					card.enabled = false;
+			}
+		}
 
-				card.PurchaseRequested -= RequestPurchase;
-				card.enabled = false;
+		private void Update()
+		{
+			foreach (UnitCardPresenter card in _cards)
+			{
+				if (card.ConsumeClick())
+					RequestPurchase(card.UnitType);
 			}
 		}
 
@@ -116,16 +119,19 @@ namespace Game
 			if (_world == world && world != null && world.IsCreated)
 				return true;
 
-			Disconnect();
+			if (_world != null)
+				Disconnect();
 
 			if (world == null || !world.IsCreated)
 				return false;
 
 			using var builder = new EntityQueryBuilder(Allocator.Temp);
+			
 			_cardsQuery = builder
 				.WithAny<Player, GameState, UnitCatalogItem>()
 				.WithNone<EnemyAI>()
 				.Build(world.EntityManager);
+			
 			_world = world;
 			return true;
 		}
@@ -144,7 +150,7 @@ namespace Game
 
 		private void RequestPurchase(UnitType unitType)
 		{
-			if (!isActiveAndEnabled || _world == null || !_world.IsCreated || _world != World.DefaultGameObjectInjectionWorld)
+			if (_world == null || !_world.IsCreated || _world != World.DefaultGameObjectInjectionWorld)
 				return;
 
 			EntityManager entityManager = _world.EntityManager;
