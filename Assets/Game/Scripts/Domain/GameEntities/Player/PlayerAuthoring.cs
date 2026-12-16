@@ -49,7 +49,8 @@ namespace Game
 				});
 				AddBuffer<PurchaseUnitRequest>(entity);
 				AddBuffer<SpawnUnitRequest>(entity);
-				AddBuffer<PurchaseUnitEvent>(entity);
+				AddComponent<SpawnUnitEvent>(entity);
+				SetComponentEnabled<SpawnUnitEvent>(entity, false);
 
 				if (authoring._team == TeamType.Red)
 					AddComponent<EnemyAI>(entity);

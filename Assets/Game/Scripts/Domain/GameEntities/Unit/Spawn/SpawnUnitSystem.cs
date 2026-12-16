@@ -41,7 +41,8 @@ namespace Game
 						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>,
 						 RefRO<UnitSpawnArea>>()
-					 .WithAll<Player, PurchaseUnitEvent>()
+					 .WithAll<Player>()
+					 .WithPresent<SpawnUnitEvent>()
 					 .WithEntityAccess())
 			{
 				if (requests.IsEmpty)
@@ -50,24 +51,20 @@ namespace Game
 				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
 					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
 
-				for (var i = 0; i < requests.Length; i++)
+				if (canSpawn)
 				{
-					SpawnUnitRequest request = requests[i];
-
-					if (!canSpawn)
+					for (var i = 0; i < requests.Length; i++)
 					{
-						money.ValueRW.value += request.price;
-						continue;
+						SpawnUnit(state.EntityManager, ecb, requests[i].prefab, playerBase.ValueRO.value,
+							team.ValueRO, enemyBase.ValueRO, spawnArea.ValueRO);
 					}
 
-					Entity unit = SpawnUnit(state.EntityManager, ecb, request.prefab,
-						playerBase.ValueRO.value, team.ValueRO, enemyBase.ValueRO, spawnArea.ValueRO);
-					ecb.AppendToBuffer(player, new PurchaseUnitEvent
-					{
-						unitType = request.unitType,
-						unit = unit,
-						price = request.price
-					});
+					ecb.SetComponentEnabled<SpawnUnitEvent>(player, true);
+				}
+				else
+				{
+					for (var i = 0; i < requests.Length; i++)
+						money.ValueRW.value += requests[i].price;
 				}
 
 				requests.Clear();
@@ -77,7 +74,7 @@ namespace Game
 				ecb.Playback(state.EntityManager);
 		}
 
-		private Entity SpawnUnit(
+		private void SpawnUnit(
 				EntityManager entityManager,
 				EntityCommandBuffer ecb,
 				Entity prefab,
@@ -96,7 +93,6 @@ namespace Game
 			ecb.SetComponent(unit, transform);
 			ecb.SetComponent(unit, team);
 			ecb.SetComponent(unit, enemyBase);
-			return unit;
 		}
 	}
 }

@@ -32,7 +32,7 @@ namespace Game
 						 RefRW<EnemyAI> enemyAI,
 						 RefRO<Money> money,
 						 DynamicBuffer<PurchaseUnitRequest> requests,
-						 DynamicBuffer<PurchaseUnitEvent> events,
+						 EnabledRefRO<SpawnUnitEvent> spawnUnitEvent,
 						 RefRO<PlayerBase> playerBase,
 						 RefRO<EnemyBaseTarget> enemyBase,
 						 RefRO<Team> team
@@ -40,15 +40,16 @@ namespace Game
 						 RefRW<EnemyAI>,
 						 RefRO<Money>,
 						 DynamicBuffer<PurchaseUnitRequest>,
-						 DynamicBuffer<PurchaseUnitEvent>,
+						 EnabledRefRO<SpawnUnitEvent>,
 						 RefRO<PlayerBase>,
 						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>>()
-					 .WithAll<Player, UnitSpawnArea, SpawnUnitRequest>())
+					 .WithAll<Player, UnitSpawnArea, SpawnUnitRequest>()
+					 .WithPresent<SpawnUnitEvent>())
 			{
 				if (enemyAI.ValueRO.isWaitingForPurchase)
 				{
-					if (events.Length > 0)
+					if (spawnUnitEvent.ValueRO)
 						enemyAI.ValueRW.selectedUnit = UnitType.None;
 					else if (requests.Length > 0)
 						continue;

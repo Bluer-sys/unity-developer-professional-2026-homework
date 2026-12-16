@@ -32,7 +32,7 @@ namespace Game
 						 RefRO<PlayerBase>,
 						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>>()
-					 .WithAll<Player, UnitSpawnArea, PurchaseUnitEvent>())
+					 .WithAll<Player, UnitSpawnArea>())
 			{
 				if (requests.IsEmpty)
 					continue;
