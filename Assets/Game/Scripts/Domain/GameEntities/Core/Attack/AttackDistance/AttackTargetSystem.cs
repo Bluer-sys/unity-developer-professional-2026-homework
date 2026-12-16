@@ -51,7 +51,10 @@ namespace Game
 
 				Entity target = targetRef.ValueRO.value;
 
-				if (target == Entity.Null || !_transformLookup.TryGetComponent(target, out LocalTransform targetTransform) || !_healthLookup.TryGetComponent(target, out Health targetHealth) || !targetHealth.IsAlive())
+				if (target == Entity.Null || 
+					!_transformLookup.TryGetComponent(target, out LocalTransform targetTransform) || 
+					!_healthLookup.TryGetComponent(target, out Health targetHealth) || 
+					!targetHealth.IsAlive())
 					continue;
 
 				float3 currentPosition = _transformLookup.GetRefRO(entity).ValueRO.Position;
