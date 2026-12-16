@@ -6,7 +6,7 @@ using Unity.Transforms;
 namespace Game
 {
 	[BurstCompile, UpdateAfter(typeof(AttackWindupSystem)), UpdateBefore(typeof(TakeDamageSystem))]
-	public partial struct ProjectileAttackSystem : ISystem
+	public partial struct ArcherAttackSystem : ISystem
 	{
 		private ComponentLookup<LocalTransform> _transformLookup;
 
@@ -27,7 +27,7 @@ namespace Game
 			foreach (var (request, ammo, team, transform, offset, prefab, damage, entity) in
 					 SystemAPI.Query<RefRO<AttackReadyRequest>, RefRW<Ammo>, RefRO<Team>,
 						 RefRO<LocalTransform>, RefRO<AttackOffset>, RefRO<ProjectilePrefab>, RefRO<Damage>>()
-						 .WithAll<ProjectileAttack>()
+						 .WithAll<Archer>()
 						 .WithEntityAccess())
 			{
 				Entity target = request.ValueRO.target;

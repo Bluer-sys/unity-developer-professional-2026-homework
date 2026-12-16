@@ -4,18 +4,18 @@ using UnityEngine;
 namespace Game
 {
 	[RequireComponent(typeof(AmmoAuthoring))]
-	public sealed class ProjectileAttackAuthoring : AttackAuthoring
+	public sealed class ArcherAuthoring : AttackAuthoring
 	{
 		[SerializeField] private float _projectileReleaseDelay = 0.65f;
 		[SerializeField] private GameObject _projectilePrefab;
 		[SerializeField] private Vector3 _attackOffset = new(0f, 1f, 0.5f);
 
-		private sealed class Baker : Baker<ProjectileAttackAuthoring>
+		private sealed class Baker : Baker<ArcherAuthoring>
 		{
-			public override void Bake(ProjectileAttackAuthoring authoring)
+			public override void Bake(ArcherAuthoring authoring)
 			{
 				Entity entity = GetEntity(TransformUsageFlags.Dynamic);
-				AddComponent<ProjectileAttack>(entity);
+				AddComponent<Archer>(entity);
 				AddComponent(entity, new AttackWindup { delay = authoring._projectileReleaseDelay });
 				SetComponentEnabled<AttackWindup>(entity, false);
 				AddComponent(entity, new AttackOffset { value = authoring._attackOffset });

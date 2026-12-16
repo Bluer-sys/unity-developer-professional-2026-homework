@@ -74,8 +74,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d481e1ff96d9e7f337ced47709024c83, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Game.ProjectileAttackAuthoring
-  _arrowReleaseDelay: 0.65
+  m_EditorClassIdentifier: Assembly-CSharp::Game.ArcherAuthoring
+  _projectileReleaseDelay: 0.65
   _projectilePrefab: {fileID: 5883565171892982307, guid: a524751f5fc054ba9b0c9ca113234ee6,
     type: 3}
   _attackOffset: {x: 0.39, y: 2.32, z: 1.34}
