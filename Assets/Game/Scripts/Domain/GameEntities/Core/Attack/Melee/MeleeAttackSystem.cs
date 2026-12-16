@@ -10,16 +10,13 @@ namespace Game
 
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 			_takeDamageRequests = SystemAPI.GetBufferLookup<TakeDamageRequest>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
-				return;
-
 			_takeDamageRequests.Update(ref state);
 
 			foreach (var (request, damage, entity) in

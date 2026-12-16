@@ -9,16 +9,13 @@ namespace Game
 	{
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<Player>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
-				return;
-
 			float deltaTime = SystemAPI.Time.DeltaTime;
 
 			foreach ((RefRW<Money> money, RefRW<MoneyIncome> income, RefRO<PlayerBase> playerBase)

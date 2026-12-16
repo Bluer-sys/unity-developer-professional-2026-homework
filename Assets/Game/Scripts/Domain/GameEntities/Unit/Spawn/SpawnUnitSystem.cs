@@ -15,7 +15,7 @@ namespace Game
 
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<SpawnUnitRequest>();
 			_random = new Random(RandomSeed);
 		}
@@ -23,12 +23,10 @@ namespace Game
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			bool isRunning = SystemAPI.GetSingleton<GameState>().IsRunning;
 			using var ecb = new EntityCommandBuffer(Allocator.Temp);
 
 			foreach ((
 						 DynamicBuffer<SpawnUnitRequest> requests,
-						 RefRW<Money> money,
 						 RefRO<PlayerBase> playerBase,
 						 RefRO<EnemyBaseTarget> enemyBase,
 						 RefRO<Team> team,
@@ -36,7 +34,6 @@ namespace Game
 						 Entity player
 					 ) in SystemAPI.Query<
 						 DynamicBuffer<SpawnUnitRequest>,
-						 RefRW<Money>,
 						 RefRO<PlayerBase>,
 						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>,
@@ -48,25 +45,13 @@ namespace Game
 				if (requests.IsEmpty)
 					continue;
 
-				bool canSpawn = UnitUseCase.CanSpawn(state.EntityManager, isRunning,
-					team.ValueRO.value, playerBase.ValueRO.value, enemyBase.ValueRO.value);
-
-				if (canSpawn)
+				for (var i = 0; i < requests.Length; i++)
 				{
-					for (var i = 0; i < requests.Length; i++)
-					{
-						SpawnUnit(state.EntityManager, ecb, requests[i].prefab, playerBase.ValueRO.value,
-							team.ValueRO, enemyBase.ValueRO, spawnArea.ValueRO);
-					}
-
-					ecb.SetComponentEnabled<SpawnUnitEvent>(player, true);
-				}
-				else
-				{
-					for (var i = 0; i < requests.Length; i++)
-						money.ValueRW.value += requests[i].price;
+					SpawnUnit(state.EntityManager, ecb, requests[i].prefab, playerBase.ValueRO.value,
+						team.ValueRO, enemyBase.ValueRO, spawnArea.ValueRO);
 				}
 
+				ecb.SetComponentEnabled<SpawnUnitEvent>(player, true);
 				requests.Clear();
 			}
 

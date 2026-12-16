@@ -9,16 +9,13 @@ namespace Game
 	{
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<AmmoRecovery>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
-				return;
-
 			state.Dependency = new RecoveryJob
 			{
 				DeltaTime = SystemAPI.Time.DeltaTime

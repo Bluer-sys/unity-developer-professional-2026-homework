@@ -8,15 +8,12 @@ namespace Game
 	{
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
-				return;
-
 			foreach ((
 						 RefRW<Health> health,
 						 DynamicBuffer<TakeDamageRequest> requests,

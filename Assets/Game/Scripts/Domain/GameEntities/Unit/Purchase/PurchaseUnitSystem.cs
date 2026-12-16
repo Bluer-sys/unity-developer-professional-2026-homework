@@ -8,14 +8,13 @@ namespace Game
 	{
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<UnitCatalogItem>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			bool isRunning = SystemAPI.GetSingleton<GameState>().IsRunning;
 			DynamicBuffer<UnitCatalogItem> catalog = SystemAPI.GetSingletonBuffer<UnitCatalogItem>(true);
 
 			foreach ((
@@ -40,17 +39,12 @@ namespace Game
 				for (var i = 0; i < requests.Length; i++)
 				{
 					if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item) ||
-						!UnitUseCase.CanPurchase(state.EntityManager, isRunning, team.ValueRO.value,
+						!UnitUseCase.CanPurchase(state.EntityManager, team.ValueRO.value,
 							playerBase.ValueRO.value, enemyBase.ValueRO.value, money.ValueRO.value, item.price))
 						continue;
 
 					money.ValueRW.value -= item.price;
-					spawnRequests.Add(new SpawnUnitRequest
-					{
-						unitType = item.unitType,
-						prefab = item.prefab,
-						price = item.price
-					});
+					spawnRequests.Add(new SpawnUnitRequest { prefab = item.prefab });
 				}
 
 				requests.Clear();

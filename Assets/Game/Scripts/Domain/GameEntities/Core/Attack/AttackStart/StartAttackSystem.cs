@@ -9,15 +9,12 @@ namespace Game
 	{
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
-				return;
-
 			var teams = SystemAPI.GetComponentLookup<Team>(true);
 			var healths = SystemAPI.GetComponentLookup<Health>(true);
 			var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);

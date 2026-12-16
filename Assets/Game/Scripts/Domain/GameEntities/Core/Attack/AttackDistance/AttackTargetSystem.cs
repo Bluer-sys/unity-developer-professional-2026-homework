@@ -13,7 +13,7 @@ namespace Game
 
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 
 			_transformLookup = SystemAPI.GetComponentLookup<LocalTransform>(true);
 			_healthLookup = SystemAPI.GetComponentLookup<Health>(true);
@@ -22,9 +22,6 @@ namespace Game
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			if (!SystemAPI.GetSingleton<GameState>().IsRunning)
-				return;
-
 			_transformLookup.Update(ref state);
 			_healthLookup.Update(ref state);
 

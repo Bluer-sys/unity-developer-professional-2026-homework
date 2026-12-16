@@ -44,7 +44,7 @@ namespace Game
 		private void LateUpdate()
 		{
 			EntityManager entityManager = default;
-			bool isRunning = false;
+			bool hasRunningTag = false;
 			TeamType team = default;
 			Entity playerBase = Entity.Null;
 			Entity enemyBase = Entity.Null;
@@ -58,7 +58,7 @@ namespace Game
 				if (_player != Entity.Null && _gameState != Entity.Null)
 				{
 					money = entityManager.GetComponentData<Money>(_player).value;
-					isRunning = entityManager.GetComponentData<GameState>(_gameState).IsRunning;
+					hasRunningTag = entityManager.HasComponent<GameRunningTag>(_gameState);
 					team = entityManager.GetComponentData<Team>(_player).value;
 					playerBase = entityManager.GetComponentData<PlayerBase>(_player).value;
 					enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(_player).value;
@@ -73,7 +73,7 @@ namespace Game
 					continue;
 				}
 
-				bool canPurchase = UnitUseCase.CanPurchase(entityManager, isRunning, team,
+				bool canPurchase = hasRunningTag && UnitUseCase.CanPurchase(entityManager, team,
 					playerBase, enemyBase, money, price);
 				card.Refresh(money, price, canPurchase);
 			}
@@ -162,9 +162,7 @@ namespace Game
 				return;
 
 			EntityManager entityManager = _world.EntityManager;
-			if (!entityManager.Exists(_player) ||
-				!entityManager.HasComponent<GameState>(_gameState) ||
-				!entityManager.GetComponentData<GameState>(_gameState).IsRunning)
+			if (!entityManager.Exists(_player) || !entityManager.HasComponent<GameRunningTag>(_gameState))
 				return;
 
 			entityManager.GetBuffer<PurchaseUnitRequest>(_player).Add(new PurchaseUnitRequest { unitType = unitType });

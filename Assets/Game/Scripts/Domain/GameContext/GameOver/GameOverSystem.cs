@@ -8,18 +8,13 @@ namespace Game
 	{
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 		}
 
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
 			state.Dependency.Complete();
-
-			GameState gameState = SystemAPI.GetSingleton<GameState>();
-
-			if (!gameState.IsRunning)
-				return;
 
 			bool playerBaseDestroyed = false;
 			bool enemyBaseDestroyed = false;
@@ -35,11 +30,13 @@ namespace Game
 			if (!playerBaseDestroyed && !enemyBaseDestroyed)
 				return;
 
-			gameState.value = playerBaseDestroyed ? GameStatus.Loss : GameStatus.Win;
-			SystemAPI.SetSingleton(gameState);
-
 			Entity gameContext = SystemAPI.GetSingletonEntity<GameState>();
+			SystemAPI.SetComponent(gameContext, new GameState
+			{
+				value = playerBaseDestroyed ? GameStatus.Loss : GameStatus.Win
+			});
 			SystemAPI.SetComponentEnabled<GameOverEvent>(gameContext, true);
+			state.EntityManager.RemoveComponent<GameRunningTag>(gameContext);
 		}
 	}
 }

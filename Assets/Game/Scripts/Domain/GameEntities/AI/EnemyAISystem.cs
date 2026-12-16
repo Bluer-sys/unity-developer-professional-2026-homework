@@ -13,7 +13,7 @@ namespace Game
 
 		public void OnCreate(ref SystemState state)
 		{
-			state.RequireForUpdate<GameState>();
+			state.RequireForUpdate<GameRunningTag>();
 			state.RequireForUpdate<EnemyAI>();
 			state.RequireForUpdate<UnitCatalogItem>();
 			_random = new Random(RandomSeed);
@@ -22,10 +22,6 @@ namespace Game
 		[BurstCompile]
 		public void OnUpdate(ref SystemState state)
 		{
-			bool isRunning = SystemAPI.GetSingleton<GameState>().IsRunning;
-			if (!isRunning)
-				return;
-
 			DynamicBuffer<UnitCatalogItem> catalog = SystemAPI.GetSingletonBuffer<UnitCatalogItem>(true);
 
 			foreach ((
@@ -66,7 +62,7 @@ namespace Game
 					enemyAI.ValueRW.selectedUnit = item.unitType;
 				}
 
-				if (!UnitUseCase.CanPurchase(state.EntityManager, isRunning, team.ValueRO.value,
+				if (!UnitUseCase.CanPurchase(state.EntityManager, team.ValueRO.value,
 					playerBase.ValueRO.value, enemyBase.ValueRO.value, money.ValueRO.value, item.price))
 					continue;
 

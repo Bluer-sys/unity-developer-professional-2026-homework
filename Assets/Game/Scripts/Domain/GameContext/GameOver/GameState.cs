@@ -7,7 +7,5 @@ namespace Game
 	public struct GameState : IComponentData
 	{
 		public GameStatus value;
-
-		public bool IsRunning => value == GameStatus.Running;
 	}
 }
