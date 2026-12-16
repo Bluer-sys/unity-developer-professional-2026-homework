@@ -4,7 +4,7 @@ using Unity.Transforms;
 
 namespace Game
 {
-	[BurstCompile, UpdateAfter(typeof(StartAttackSystem))]
+	[BurstCompile]
 	public partial struct AttackWindupSystem : ISystem
 	{
 		public void OnCreate(ref SystemState state)
@@ -18,7 +18,6 @@ namespace Game
 			var teams = SystemAPI.GetComponentLookup<Team>(true);
 			var healths = SystemAPI.GetComponentLookup<Health>(true);
 			var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
-			var projectilePrefabs = SystemAPI.GetComponentLookup<ProjectilePrefab>(true);
 			double now = SystemAPI.Time.ElapsedTime;
 
 			foreach (var (windup, health, team, range, transform, entity) in
@@ -33,7 +32,7 @@ namespace Game
 
 				if (health.ValueRO.IsDead() ||
 					!AttackUseCase.TryAimAtTarget(entity, target, team.ValueRO, range.ValueRO, ref transform.ValueRW,
-						teams, healths, transforms, projectilePrefabs))
+						teams, healths, transforms))
 					continue;
 
 				SystemAPI.SetComponent(entity, new AttackReadyRequest { target = target });

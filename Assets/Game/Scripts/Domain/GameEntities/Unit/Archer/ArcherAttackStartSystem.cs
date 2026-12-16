@@ -4,8 +4,11 @@ using Unity.Transforms;
 
 namespace Game
 {
-	[BurstCompile, UpdateAfter(typeof(UnitMoveSystem)), UpdateAfter(typeof(AmmoRecoverySystem))]
-	public partial struct StartAttackSystem : ISystem
+	[BurstCompile]
+	[UpdateAfter(typeof(UnitMoveSystem))]
+	[UpdateAfter(typeof(AmmoRecoverySystem))]
+	[UpdateBefore(typeof(AttackWindupSystem))]
+	public partial struct ArcherAttackStartSystem : ISystem
 	{
 		public void OnCreate(ref SystemState state)
 		{
@@ -18,34 +21,29 @@ namespace Game
 			var teams = SystemAPI.GetComponentLookup<Team>(true);
 			var healths = SystemAPI.GetComponentLookup<Health>(true);
 			var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
-			var projectilePrefabs = SystemAPI.GetComponentLookup<ProjectilePrefab>(true);
 			double now = SystemAPI.Time.ElapsedTime;
 
-			foreach (var (request, requestEnabled, cooldown, health, team, range, transform, entity) in
-					 SystemAPI.Query<RefRO<StartAttackRequest>, EnabledRefRW<StartAttackRequest>, RefRW<AttackCooldown>,
-						 RefRO<Health>, RefRO<Team>, RefRO<AttackDistance>, RefRW<LocalTransform>>()
+			foreach (var (request, cooldown, health, team, range, transform, ammo, entity) in
+					 SystemAPI.Query<RefRO<StartAttackRequest>, RefRW<AttackCooldown>,
+						 RefRO<Health>, RefRO<Team>, RefRO<AttackDistance>, RefRW<LocalTransform>, RefRO<Ammo>>()
+						 .WithAll<Archer>()
 						 .WithDisabled<AttackWindup>()
 						 .WithEntityAccess())
 			{
 				Entity target = request.ValueRO.target;
-				requestEnabled.ValueRW = false;
+				SystemAPI.SetComponentEnabled<StartAttackRequest>(entity, false);
 
-				if (cooldown.ValueRO.IsPlaying() || health.ValueRO.IsDead())
-					continue;
-
-				if (SystemAPI.TryGetComponent(entity, out Ammo ammo) && ammo.value <= 0)
+				if (ammo.ValueRO.value <= 0 || !AttackUseCase.CanStartAttack(health.ValueRO, cooldown.ValueRO))
 					continue;
 
 				if (!AttackUseCase.TryAimAtTarget(entity, target, team.ValueRO, range.ValueRO, ref transform.ValueRW,
-						teams, healths, transforms, projectilePrefabs))
+						teams, healths, transforms))
 					continue;
 
 				ref AttackWindup windup = ref SystemAPI.GetComponentRW<AttackWindup>(entity).ValueRW;
-				windup.target = target;
-				windup.readyTime = now + windup.delay;
+				AttackUseCase.StartWindup(target, now, ref windup, ref cooldown.ValueRW);
 				SystemAPI.SetComponentEnabled<AttackWindup>(entity, true);
 				SystemAPI.SetComponentEnabled<AttackStartedEvent>(entity, true);
-				cooldown.ValueRW.ResetTime();
 			}
 		}
 	}

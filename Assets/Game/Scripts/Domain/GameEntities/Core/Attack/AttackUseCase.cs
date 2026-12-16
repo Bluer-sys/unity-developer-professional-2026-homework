@@ -29,6 +29,18 @@ namespace Game
 			cooldown.time = cooldown.duration;
 		}
 
+		public static bool CanStartAttack(in Health health, in AttackCooldown cooldown)
+		{
+			return health.IsAlive() && cooldown.IsExpired();
+		}
+
+		public static void StartWindup(Entity target, double now, ref AttackWindup windup, ref AttackCooldown cooldown)
+		{
+			windup.target = target;
+			windup.readyTime = now + windup.delay;
+			cooldown.ResetTime();
+		}
+
 		public static float3 GetAttackPoint(in LocalTransform transform, in AttackOffset attackOffset)
 		{
 			return transform.TransformPoint(attackOffset.value);
@@ -42,8 +54,7 @@ namespace Game
 				ref LocalTransform transform,
 				in ComponentLookup<Team> teams,
 				in ComponentLookup<Health> healths,
-				in ComponentLookup<LocalTransform> transforms,
-				in ComponentLookup<ProjectilePrefab> projectilePrefabs
+				in ComponentLookup<LocalTransform> transforms
 			)
 		{
 			var isEnemy = new IsEnemyPredicate(attacker, team.value, teams, healths);
@@ -54,8 +65,7 @@ namespace Game
 			if (!IsInRange(math.lengthsq(delta), range.value))
 				return false;
 
-			if (projectilePrefabs.HasComponent(attacker))
-				delta.y = 0f;
+			delta.y = 0f;
 
 			if (math.lengthsq(delta) > 0f)
 				transform.Rotation = quaternion.LookRotationSafe(math.normalize(delta), math.up());
