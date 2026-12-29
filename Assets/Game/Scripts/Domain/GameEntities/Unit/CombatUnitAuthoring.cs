@@ -30,6 +30,7 @@ namespace Game
 				Entity entity = GetEntity(TransformUsageFlags.Dynamic);
 
 				AddComponent<Unit>(entity);
+				AddComponent<UnitOwner>(entity);
 				AddComponent(entity, new Team { value = authoring._team });
 				AddComponent(entity, new Health { value = authoring._health });
 				AddComponent(entity, new MaxHealth { value = authoring._health });
@@ -40,7 +41,6 @@ namespace Game
 				AddComponent(entity, new AttackDistance { value = authoring._attackDistance });
 				AddComponent(entity, new DetectionRadius { value = authoring._detectionRadius });
 				AddComponent(entity, new TargetEntity { value = Entity.Null });
-				AddComponent(entity, new EnemyBaseTarget { value = Entity.Null });
 
 				AddComponent(entity, new DetectionCooldown
 				{

@@ -11,6 +11,7 @@ namespace Game
 			{
 				Entity entity = GetEntity(TransformUsageFlags.None);
 				AddComponent<Unit>(entity);
+				AddComponent<UnitOwner>(entity);
 			}
 		}
 	}

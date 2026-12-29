@@ -30,14 +30,12 @@ namespace Game
 			foreach ((
 						 DynamicBuffer<SpawnUnitRequest> requests,
 						 RefRO<PlayerBase> playerBase,
-						 RefRO<EnemyBaseTarget> enemyBase,
 						 RefRO<Team> team,
 						 RefRO<UnitSpawnArea> spawnArea,
 						 Entity player
 					 ) in SystemAPI.Query<
 						 DynamicBuffer<SpawnUnitRequest>,
 						 RefRO<PlayerBase>,
-						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>,
 						 RefRO<UnitSpawnArea>>()
 					 .WithAll<Player>()
@@ -53,8 +51,8 @@ namespace Game
 					if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item))
 						continue;
 
-					SpawnUnit(state.EntityManager, ecb, item.prefab, playerBase.ValueRO.value,
-						team.ValueRO, enemyBase.ValueRO, spawnArea.ValueRO);
+					SpawnUnit(state.EntityManager, ecb, item.prefab, player, playerBase.ValueRO.value,
+						team.ValueRO, spawnArea.ValueRO);
 					hasSpawned = true;
 				}
 
@@ -72,9 +70,9 @@ namespace Game
 				EntityManager entityManager,
 				EntityCommandBuffer ecb,
 				Entity prefab,
+				Entity player,
 				Entity playerBase,
 				Team team,
-				EnemyBaseTarget enemyBase,
 				UnitSpawnArea spawnArea
 			)
 		{
@@ -86,7 +84,7 @@ namespace Game
 			Entity unit = ecb.Instantiate(prefab);
 			ecb.SetComponent(unit, transform);
 			ecb.SetComponent(unit, team);
-			ecb.SetComponent(unit, enemyBase);
+			ecb.SetComponent(unit, new UnitOwner { value = player });
 		}
 	}
 }
