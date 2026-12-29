@@ -564,7 +564,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d66b0000000000000000000000000005, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.CardsPresenter
-  _cards:
+  _views:
   - {fileID: 660300000000000014}
   - {fileID: 660300000000000024}
 --- !u!1 &6850574243828053523
@@ -1115,7 +1115,7 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5591596082014880620}
     m_Modifications:
-    - target: {fileID: 660200000000000001, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
+    - target: {fileID: 6172936870883116238, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
       propertyPath: <UnitType>k__BackingField
       value: 1
       objectReference: {fileID: 0}
@@ -1152,13 +1152,13 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &660300000000000014 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 660200000000000001, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6172936870883116238, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
   m_PrefabInstance: {fileID: 660300000000000010}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 660300000000000012}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d66b0000000000000000000000000002, type: 3}
+  m_Script: {fileID: 11500000, guid: 80a9827c17564c788edec611f68dc85a, type: 3}
   m_Name:
   m_EditorClassIdentifier:
 --- !u!1001 &660300000000000020
@@ -1169,7 +1169,7 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5591596082014880620}
     m_Modifications:
-    - target: {fileID: 660200000000000001, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
+    - target: {fileID: 6172936870883116238, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
       propertyPath: <UnitType>k__BackingField
       value: 2
       objectReference: {fileID: 0}
@@ -1206,12 +1206,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &660300000000000024 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 660200000000000001, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6172936870883116238, guid: 504ef00ecfcda1f468d6d051259941a7, type: 3}
   m_PrefabInstance: {fileID: 660300000000000020}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 660300000000000022}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d66b0000000000000000000000000002, type: 3}
+  m_Script: {fileID: 11500000, guid: 80a9827c17564c788edec611f68dc85a, type: 3}
   m_Name:
   m_EditorClassIdentifier:

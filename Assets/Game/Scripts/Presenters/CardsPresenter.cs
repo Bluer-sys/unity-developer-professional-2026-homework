@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -7,85 +6,87 @@ namespace Game
 {
 	public sealed class CardsPresenter : MonoBehaviour
 	{
-		[SerializeField] private UnitCardPresenter[] _cards;
+		[SerializeField] private UnitCardView[] _views;
 
-		private readonly Dictionary<UnitType, int> _prices = new();
 		private World _world;
 		private EntityQuery _cardsQuery;
-		private Entity _player;
-		private Entity _gameState;
 
 		private void OnEnable()
 		{
-			foreach (UnitCardPresenter card in _cards)
-				card.enabled = true;
+			foreach (UnitCardView view in _views)
+				view.enabled = true;
 		}
 
 		private void OnDisable()
 		{
 			Disconnect();
 
-			foreach (UnitCardPresenter card in _cards)
+			foreach (UnitCardView view in _views)
 			{
-				if (card != null)
-					card.enabled = false;
-			}
-		}
-
-		private void Update()
-		{
-			foreach (UnitCardPresenter card in _cards)
-			{
-				if (card.ConsumeClick())
-					RequestPurchase(card.UnitType);
+				if (view != null)
+					view.enabled = false;
 			}
 		}
 
 		private void LateUpdate()
 		{
+			World world = World.DefaultGameObjectInjectionWorld;
+			bool worldChanged = world != _world;
 			EntityManager entityManager = default;
+			Entity player = Entity.Null;
+			Entity gameState = Entity.Null;
+			DynamicBuffer<UnitCatalogItem> catalog = default;
 			bool hasRunningTag = false;
 			TeamType team = default;
 			Entity playerBase = Entity.Null;
 			Entity enemyBase = Entity.Null;
 			int money = 0;
 
-			if (TryConnect())
+			if (TryConnect(world))
 			{
-				entityManager = _world.EntityManager;
-				ReadEntities(entityManager);
+				entityManager = world.EntityManager;
+				ReadEntities(entityManager, out player, out gameState, out catalog);
 
-				if (_player != Entity.Null && _gameState != Entity.Null)
+				if (player != Entity.Null && gameState != Entity.Null)
 				{
-					money = entityManager.GetComponentData<Money>(_player).value;
-					hasRunningTag = entityManager.HasComponent<GameRunningTag>(_gameState);
-					team = entityManager.GetComponentData<Team>(_player).value;
-					playerBase = entityManager.GetComponentData<PlayerBase>(_player).value;
-					enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(_player).value;
+					money = entityManager.GetComponentData<Money>(player).value;
+					hasRunningTag = entityManager.HasComponent<GameRunningTag>(gameState);
+					team = entityManager.GetComponentData<Team>(player).value;
+					playerBase = entityManager.GetComponentData<PlayerBase>(player).value;
+					enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(player).value;
 				}
 			}
 
-			foreach (UnitCardPresenter card in _cards)
+			foreach (UnitCardView view in _views)
 			{
-				if (!_prices.TryGetValue(card.UnitType, out int price))
+				bool clicked = view.ConsumeClick();
+
+				if (!catalog.IsCreated || !catalog.TryGetItem(view.UnitType, out UnitCatalogItem item))
 				{
-					card.SetUnavailable(isVisible: _gameState == Entity.Null);
+					view.SetUnavailable(isVisible: gameState == Entity.Null);
 					continue;
 				}
 
 				bool canPurchase = hasRunningTag && UnitUseCase.CanPurchase(entityManager, team,
-					playerBase, enemyBase, money, price);
-				card.Refresh(money, price, canPurchase);
+					playerBase, enemyBase, money, item.price);
+
+				if (clicked && !worldChanged && canPurchase)
+					entityManager
+						.GetBuffer<PurchaseUnitRequest>(player)
+						.Add(new PurchaseUnitRequest { unitType = item.unitType });
+
+				view.Refresh(money, item.price, canPurchase);
 			}
 		}
 
-		private void ReadEntities(EntityManager entityManager)
+		private void ReadEntities(EntityManager entityManager, out Entity player, out Entity gameState,
+			out DynamicBuffer<UnitCatalogItem> catalog)
 		{
-			_player = Entity.Null;
-			_gameState = Entity.Null;
-			_prices.Clear();
+			player = Entity.Null;
+			gameState = Entity.Null;
+			catalog = default;
 
-			Entity catalog = Entity.Null;
+			Entity catalogEntity = Entity.Null;
 			int gameStateCount = 0;
 			int catalogCount = 0;
 
@@ -93,37 +94,30 @@ namespace Game
 			foreach (Entity entity in entities)
 			{
 				if (entityManager.HasComponent<Player>(entity))
-					_player = entity;
+					player = entity;
 
 				if (entityManager.HasComponent<GameState>(entity))
 				{
-					_gameState = entity;
+					gameState = entity;
 					gameStateCount++;
 				}
 
 				if (entityManager.HasBuffer<UnitCatalogItem>(entity))
 				{
-					catalog = entity;
+					catalogEntity = entity;
 					catalogCount++;
 				}
 			}
 
 			if (gameStateCount != 1)
-			{
-				_gameState = Entity.Null;
-				return;
-			}
+				gameState = Entity.Null;
 
-			if (catalogCount != 1)
-				return;
-
-			foreach (UnitCatalogItem item in entityManager.GetBuffer<UnitCatalogItem>(catalog, isReadOnly: true))
-				_prices[item.unitType] = item.price;
+			if (gameState != Entity.Null && catalogCount == 1)
+				catalog = entityManager.GetBuffer<UnitCatalogItem>(catalogEntity, isReadOnly: true);
 		}
 
-		private bool TryConnect()
+		private bool TryConnect(World world)
 		{
-			World world = World.DefaultGameObjectInjectionWorld;
 			if (_world == world && world != null && world.IsCreated)
 				return true;
 
@@ -134,12 +128,12 @@ namespace Game
 				return false;
 
 			using var builder = new EntityQueryBuilder(Allocator.Temp);
-			
+
 			_cardsQuery = builder
 				.WithAny<Player, GameState, UnitCatalogItem>()
 				.WithNone<EnemyAI>()
 				.Build(world.EntityManager);
-			
+
 			_world = world;
 			return true;
 		}
@@ -151,21 +145,6 @@ namespace Game
 
 			_world = null;
 			_cardsQuery = default;
-			_player = Entity.Null;
-			_gameState = Entity.Null;
-			_prices.Clear();
-		}
-
-		private void RequestPurchase(UnitType unitType)
-		{
-			if (_world == null || !_world.IsCreated || _world != World.DefaultGameObjectInjectionWorld)
-				return;
-
-			EntityManager entityManager = _world.EntityManager;
-			if (!entityManager.Exists(_player) || !entityManager.HasComponent<GameRunningTag>(_gameState))
-				return;
-
-			entityManager.GetBuffer<PurchaseUnitRequest>(_player).Add(new PurchaseUnitRequest { unitType = unitType });
 		}
 	}
 }
