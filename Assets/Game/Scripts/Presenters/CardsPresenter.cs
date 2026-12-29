@@ -39,7 +39,6 @@ namespace Game
 			bool hasRunningTag = false;
 			TeamType team = default;
 			Entity playerBase = Entity.Null;
-			Entity enemyBase = Entity.Null;
 			int money = 0;
 
 			if (TryConnect(world))
@@ -53,7 +52,6 @@ namespace Game
 					hasRunningTag = entityManager.HasComponent<GameRunningTag>(gameState);
 					team = entityManager.GetComponentData<Team>(player).value;
 					playerBase = entityManager.GetComponentData<PlayerBase>(player).value;
-					enemyBase = entityManager.GetComponentData<EnemyBaseTarget>(player).value;
 				}
 			}
 
@@ -68,7 +66,7 @@ namespace Game
 				}
 
 				bool canPurchase = hasRunningTag && UnitUseCase.CanPurchase(entityManager, team,
-					playerBase, enemyBase, money, item.price);
+					playerBase, money, item.price);
 
 				if (clicked && !worldChanged && canPurchase)
 					entityManager

@@ -22,14 +22,12 @@ namespace Game
 						 DynamicBuffer<SpawnUnitRequest> spawnRequests,
 						 RefRW<Money> money,
 						 RefRO<PlayerBase> playerBase,
-						 RefRO<EnemyBaseTarget> enemyBase,
 						 RefRO<Team> team
 					 ) in SystemAPI.Query<
 						 DynamicBuffer<PurchaseUnitRequest>,
 						 DynamicBuffer<SpawnUnitRequest>,
 						 RefRW<Money>,
 						 RefRO<PlayerBase>,
-						 RefRO<EnemyBaseTarget>,
 						 RefRO<Team>>()
 					 .WithAll<Player>())
 			{
@@ -40,7 +38,7 @@ namespace Game
 				{
 					if (!catalog.TryGetItem(requests[i].unitType, out UnitCatalogItem item) ||
 						!UnitUseCase.CanPurchase(state.EntityManager, team.ValueRO.value,
-							playerBase.ValueRO.value, enemyBase.ValueRO.value, money.ValueRO.value, item.price))
+							playerBase.ValueRO.value, money.ValueRO.value, item.price))
 						continue;
 
 					money.ValueRW.value -= item.price;

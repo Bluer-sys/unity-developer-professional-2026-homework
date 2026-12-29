@@ -35,16 +35,14 @@ namespace Game
 		}
 
 		public static bool CanPurchase(EntityManager entityManager, TeamType team,
-			Entity playerBase, Entity enemyBase, int money, int price)
+			Entity playerBase, int money, int price)
 		{
-			return money >= price && CanSpawn(entityManager, team, playerBase, enemyBase);
+			return money >= price && CanSpawn(entityManager, team, playerBase);
 		}
 
-		public static bool CanSpawn(EntityManager entityManager, TeamType team,
-			Entity playerBase, Entity enemyBase)
+		public static bool CanSpawn(EntityManager entityManager, TeamType team, Entity playerBase)
 		{
-			return IsBaseAlive(entityManager, playerBase, out Team ownTeam) && ownTeam.value == team &&
-				IsBaseAlive(entityManager, enemyBase, out Team enemyTeam) && enemyTeam.value != team;
+			return IsBaseAlive(entityManager, playerBase, out Team ownTeam) && ownTeam.value == team;
 		}
 
 		private static bool IsBaseAlive(EntityManager entityManager, Entity entity, out Team team)
